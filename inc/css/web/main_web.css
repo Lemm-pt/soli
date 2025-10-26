@@ -1,0 +1,42 @@
+@import url("_main.css");
+@import url("_barra_cliente.css");
+@import url("_cabecalho.css");
+@import url("_index.css");
+@import url("_rodape.css");
+@import url("_signup.css");
+@import url("_clientes.css");
+@import url("_perfil.css");
+
+.borda{
+    border: 7px solid orange;
+}
+
+.sombra{
+    box-shadow: 5px 5px 2px grey;
+  
+}
+ .fundo{
+     background-color: aqua;
+ }
+ .texto-sombra{
+    text-shadow: 1px 1px 2px grey;
+ }
+
+ .borda_temp{
+    border: 2px solid orange;
+ }
+
+ .size-input-proprend{
+     width: 90px;
+     height: 44px;
+ }
+
+ .size-input-proprend-form-compact{
+    width: 120px;
+    height: 44px;
+}
+
+ .size-input-proprend_destino{
+    width: 130px;
+    height: 62px;
+}

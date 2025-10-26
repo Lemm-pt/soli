@@ -1,0 +1,35 @@
+.barra_utilizadores {
+  margin: 0px !important;
+  padding: 10px;
+  text-align: right;
+  background-color: #d1dce1;
+  color: #7018c2;
+  font-weight: bold; }
+  .barra_utilizadores a {
+    text-decoration: none;
+    color: #ec800c;
+    background-color: #dfe1d1;
+    font-weight: bold; }
+  .barra_utilizadores a:hover {
+    color: #15e958;
+    background-color: white;
+    font-weight: bold; }
+
+.barra_utilizador_inativo {
+  color: #d1196c; }
+
+.barra_utilizador_ativo {
+  color: #18e66a; }
+
+.permissao-titulo {
+  font-weight: bold; }
+
+.permissao-sumario {
+  font-size: 0.8em;
+  font-style: italic;
+  opacity: .7; }
+
+.caixa_permissoes label {
+  margin: 0px; }
+
+/*# sourceMappingURL=utilizadores.css.map */

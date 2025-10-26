@@ -1,0 +1,197 @@
+body{
+    background-color: black;
+    color: black;
+}
+
+.borda{
+    border: 1px solid red;
+}
+
+.sombra_botao{
+   text-decoration: none;
+   box-shadow: 0 4px 8px 0 aquamarine, 0 6px 20px 0 aquamarine;
+
+}
+
+.sombra_botao:hover{
+  box-shadow: 3px 4px 3px rgb(10, 194, 136);
+  text-decoration: none;
+}
+
+.sombra_botao_transacao{
+  text-decoration: none;
+  box-shadow: 0 2px 5px 0 rgb(35, 41, 39), 0 3px 10px 0 rgb(20, 25, 24);
+
+}
+
+.sombra_botao_transacao:hover{
+ box-shadow: 1px 2px 3px rgb(30, 34, 32);
+ text-decoration: none;
+}
+
+.btn-size-100 {
+  width: 100px; }
+
+.btn-size-150 {
+  width: 150px; }
+
+.btn-size-200 {
+  width: 200px; }
+
+.btn-size-250 {
+  width: 250px; }
+
+.btn-size-300 {
+  width: 300px; }
+
+  .btn-size-350 {
+    width: 325px; }
+
+    .btn-size-450 {
+      width: 450px; }
+
+      
+
+
+
+
+  .foto_move {
+     
+        position: relative;
+        animation: mymove 17s;
+        animation-iteration-count: 1;
+      }
+      
+      @keyframes mymove {
+        /* from {top: 0px;}
+        to {top: 177px;} */
+        0%   {top: 0px;}
+       50%  {top: 220px;}
+       55%  {top: 200px}
+       100% {top: 5px;}
+      
+       
+      }
+
+
+      .foto_move_login {
+     
+        position: relative;
+        animation: mymove_login 12s;
+        animation-iteration-count: 2;
+      }
+      
+      @keyframes mymove_login {
+        /* from {left: 0px;}
+        to {left: 47px;} */
+        0%  {left: 0px;}
+       50%  {left: 47px;}
+       51%  {left: 47px}
+       100% {left: 0px;}
+      }
+
+
+
+      .muda_cor {
+        background-color: rgb(43, 96, 156);
+        animation-name: example;
+        animation-duration: 7s;
+        animation-iteration-count: 1;
+      }
+      
+      @keyframes example {
+        from {background-color: rgb(43, 96, 156);}
+        to {background-color: aqua;}
+      }
+  
+
+
+      .pesquisa:focus{
+        border: 7px solid rgb(239,132,60);
+      }
+
+      .rodar {
+       transition: width 2s, height 2s, transform 2s;
+      }
+      
+      .rodar:focus {
+        transform: rotate(360deg);
+      }
+
+
+
+      /* =============================================================================================== */
+/* botao top */
+#myBtn {
+  display: none; /* escondido por padrão */
+  position: fixed; /* Fixar a posição */
+  bottom: 20px; /* sitio do botao dentro da pagina */
+  right: 30px; /* Place the button 30px from the right */
+  z-index: 99; /* Make sure it does not overlap */
+  /*border: none;  Remove borders */
+  outline: none; /* Remove outline */
+  background-color: rgb(10, 7, 1); /* Set a background color */
+  color: white; /* Text color */
+  cursor: pointer; /* Add a mouse pointer on hover */
+  padding: 15px; /* Some padding */
+  border-radius: 30px; /* Rounded corners */
+  font-size: 28px; /* Increase font size */
+  border: 2px solid blue;
+  box-shadow: 2px 2px 3px blue;
+
+}
+
+
+
+/* accordion collapse da tabela produtos */
+
+
+.accordion_produtos {
+  background-color: #eee;
+  color: rgb(110, 9, 114);
+  cursor: pointer;
+  padding: 8px;
+  width: 77%;
+  border: none;
+  text-align: center;
+  outline: none;
+  font-size: 35px;
+  font-weight: bolder;
+  transition: 1s;
+}
+
+.active, .accordion_produtos:hover {
+  background-color: rgb(176, 220, 231); 
+}
+
+.panel_produtos {
+  padding: 0 18px;
+  display: none;
+  background-color: white;
+  overflow: hidden;
+}
+
+
+
+/* botao animado */
+
+.button_anime {
+  padding: 5px;
+  font-size: 18px;
+  text-align: center;
+  cursor: pointer;
+  outline: none;
+  color: #fff;
+  background-color: #4CAF50;
+  border: none;
+  border-radius: 15px;
+  box-shadow: 0 9px #999;
+}
+
+.button_anime:hover {background-color: #3e8e41}
+
+.button_anime:active {
+  background-color: #3e8e41;
+  box-shadow: 0 5px #666;
+  transform: translateY(4px);
+}

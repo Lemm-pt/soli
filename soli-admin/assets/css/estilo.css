@@ -1,0 +1,122 @@
+/* body *{
+    box-shadow: 0px 0px 0px 1px rgba(0, 0, 0, 0.2);
+    /* background: rgba(0, 0, 0, 0.0);
+ } */
+ .btn-300{
+    width: 300px;
+}
+ .btn-200{
+     width: 200px;
+ }
+ .btn-250{
+    width: 250px;
+}
+.btn-150{
+    width: 150px;
+}
+.btn-100{
+    width: 100px;
+}
+.cabecalho{
+    background-color: aquamarine;
+    color:rgb(113, 24, 209);rgb(0,rgb(17, 165, 155);
+    box-shadow: 2px 3px 6px black;
+    
+}
+
+
+.espaco{
+    margin:25px;
+    padding: 10px;
+    text-align: center;
+}
+
+.fundo{
+  background-color: aquamarine;
+  box-shadow: 2px 3px 6px black;
+  color: blueviolet;
+}
+
+.fundo1{
+    background-color:chocolate;
+    box-shadow: 2px 3px 6px black;
+    color: rgb(181, 193, 181);
+  }
+
+  .link-menu{
+    text-decoration: none !important; /*para aparecer mesmo que no head o css esteja acima do bootstrap*/
+    box-shadow: 2px 2px 3px black;
+
+  }
+  .link-menu a:hover{
+   color: orange;
+  }
+
+  .rodape{
+	font: bold 13px tahoma;
+	color: green;
+	background-color: rgb(36, 32, 32);
+	padding: 15px;
+    margin-top: 30px;
+}
+.rodape a:link {color: blue; text-decoration: none}
+.rodape a:visited {color: red; text-decoration: none}
+.rodape a:hover {color: white; text-decoration: none}
+.rodape a:active {color: white; text-decoration: none}
+
+
+
+/* barra de utilizadores */
+.barra_utilizadores {
+    margin: 0px !important;
+    padding: 10px;
+    text-align: right;
+    background-color: #d1dce1;
+    color: #7018c2;
+    font-weight: bold; }
+  
+  
+    .barra_utilizadores a {
+      text-decoration: none;
+      color: #7018c2;
+      font-weight: bold; }
+    .barra_utilizadores a:hover {
+      color: #15e958;
+      font-weight: bold; }
+  
+  .barra_utilizador_inativo  {
+    color: #d1196c; }
+  
+  .barra_utilizador_ativo {
+    color: #18e66a; }
+  
+ .barra_utilizador_inativo span a {
+   color: #d1196c; }
+ 
+ .barra_utilizador_ativo span a {
+      color: #18e66a; }
+
+
+
+ .permissao-titulo {
+   font-weight: bold; }
+ 
+ .permissao-sumario {
+   font-size: 0.8em;
+   font-style: italic;
+   opacity: .7; }
+ 
+ .caixa_permissoes label {
+        margin: 0px; }
+.div-principal{
+    width: 100%;
+    display: inline-block;
+    border: 1px solid red;
+
+}
+.div-esquerda{
+    float: left;
+}
+.div-direita{
+    float: right;
+}
