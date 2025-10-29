@@ -71,11 +71,13 @@
 
 
        case 'calendario_antigo':               include_once('webgeral/calendario_antigo.php'); break;
-       case 'calendario':               include_once('webgeral/calendario.php'); break;
+       case 'calendario':                      include_once('webgeral/calendario.php'); break;
        case 'turnos_3':                        include_once('webgeral/turnos_3.php'); break;
        case 'bobines':                         include_once('webgeral/bobines.php'); break;
        case 'calculakilos':                    include_once('webgeral/calculakilos.php'); break;
        case 'acidentes':                       include_once('webgeral/acidentes.php'); break;
+       case 'metros_Tr_9_10':                  include_once('webgeral/metros_Tr_9_10.php'); break;
+  
 
 
        //===================================

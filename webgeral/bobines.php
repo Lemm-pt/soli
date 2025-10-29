@@ -262,7 +262,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             <p class="text-muted mt-2">
                 (Com o perímetro de ' . number_format($perimetro_input, 1) . ' centímetros)
             </p>
-            <a href="?a=inicio" class="btn btn-outline-success mt-3">Voltar</a>
+            <a href="?a=bobines" class="btn btn-outline-success mt-3">Voltar</a>
         </div>';
     } else {
         $mensagem_html = '<div class="container alert alert-danger text-center shadow-sm p-4 my-4 border-danger rounded-3">

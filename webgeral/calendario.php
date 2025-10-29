@@ -6,7 +6,7 @@
         
         <div class="mb-3">
             <label class="form-label fw-semibold">Turno:</label>
-            <select class="form-select" name="turnos" required>
+            <select class="form-select" name="turnos" id="turnos" required>
                 <option value="">Selecione...</option>
                 <option value="a" <?= (isset($turno) && $turno == 'a') ? 'selected' : '' ?>>Turno A</option>
                 <option value="b" <?= (isset($turno) && $turno == 'b') ? 'selected' : '' ?>>Turno B</option>
@@ -25,6 +25,53 @@
         </button>
     </div>
 </form>
+
+<script>
+// Função para definir um cookie
+function setCookie(name, value, days) {
+    var expires = "";
+    if (days) {
+        var date = new Date();
+        date.setTime(date.getTime() + (days * 24 * 60 * 60 * 1000));
+        expires = "; expires=" + date.toUTCString();
+    }
+    document.cookie = name + "=" + value + expires + "; path=/";
+}
+
+// Função para obter o valor do cookie
+function getCookie(name) {
+    var nameEQ = name + "=";
+    var ca = document.cookie.split(';');
+    for (var i = 0; i < ca.length; i++) {
+        var c = ca[i];
+        while (c.charAt(0) === ' ') c = c.substring(1, c.length);
+        if (c.indexOf(nameEQ) === 0) return c.substring(nameEQ.length, c.length);
+    }
+    return null;
+}
+
+// Quando a página carregar
+document.addEventListener('DOMContentLoaded', function() {
+    var turnosSelect = document.getElementById('turnos');
+    
+    // Carregar o valor do cookie e definir o valor do seletor de turno
+    var savedTurno = getCookie('selectedTurno');
+    if (savedTurno && turnosSelect) {
+        turnosSelect.value = savedTurno;
+    }
+
+    // Definir o cookie quando o formulário é enviado
+    var form = document.querySelector('form');
+    if (form) {
+        form.addEventListener('submit', function() {
+            var selectedTurno = turnosSelect ? turnosSelect.value : '';
+            if (selectedTurno) {
+                setCookie('selectedTurno', selectedTurno, 365); // Cookie válido por 1 ano
+            }
+        });
+    }
+});
+</script>
 
 
 <?php
