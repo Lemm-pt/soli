@@ -70,7 +70,8 @@
        case 'eliminar_utilizador':             include_once('colaboradores/admin/utilizadores_eliminar.php'); break;
 
 
-       case 'dias_4_turnos':                   include_once('webgeral/dias_4_turnos.php'); break;
+       case 'calendario_antigo':               include_once('webgeral/calendario_antigo.php'); break;
+       case 'calendario':               include_once('webgeral/calendario.php'); break;
        case 'turnos_3':                        include_once('webgeral/turnos_3.php'); break;
        case 'bobines':                         include_once('webgeral/bobines.php'); break;
        case 'calculakilos':                    include_once('webgeral/calculakilos.php'); break;
