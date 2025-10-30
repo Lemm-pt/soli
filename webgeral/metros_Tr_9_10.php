@@ -3,7 +3,7 @@
 <div class="container my-5">
     <div class="card shadow-lg border-0 mx-auto" style="max-width: 700px;">
         <div class="card-header bg-primary text-white text-center py-3">
-            <h1 class="h3 mb-0">Calculadora Metros TR 09/10</h1>
+            <h1 class="h3 mb-0">Calculadora Cumprimentos TR 09/10</h1>
         </div>
         <div class="card-body p-4">
 
