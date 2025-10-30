@@ -34,9 +34,8 @@ if ($_SERVER['REQUEST_METHOD']=='POST') {
 
   $tempo =  $cumprimento 
   
-  $horas = $ordem['tempo_minutos_cn'] / 60;
-  $minutos = $ordem['tempo_minutos_cn'] % 60;
 
+?>
   
   <div class="col-md-3 col-sm-12 col-xs-12">
   <h6 class=" text-center">Tempo estimado<br>

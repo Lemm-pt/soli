@@ -332,7 +332,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             <button type="submit" class="btn btn-primary btn-lg px-5 shadow-sm">
                 <i class="fas fa-calculator me-2"></i> Calcular Metros
             </button>
-            <a href="?a=inicio" class="btn btn-outline-secondary btn-lg px-5">
+            <a href="?a=bobines" class="btn btn-outline-secondary btn-lg px-5">
                 <i class="fas fa-times-circle me-2"></i> Cancelar
             </a>
         </div>

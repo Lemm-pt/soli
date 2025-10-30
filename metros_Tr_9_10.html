@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora metros TR 9/10</title>
+ 
+</head>
+<body>
+
+    <h1>Calculadora metros TR 09/10</h1>
+    
+    <style>
+        body {
+          font-family: Arial, sans-serif;
+          text-align: center;
+          margin: 50px;
+        }
+    
+        table {
+          margin: 20px auto;
+          border-collapse: collapse;
+          width: 70%;
+        }
+    
+        th, td {
+          padding: 10px;
+        }
+      </style>
+ 
+ 
+  <select style="color:rgb(132, 35, 196); background-color: aqua; font-weight: bolder; font-size: 20px; padding: 10px" id="caboSelect">
+    <option value="240">ARMC 240 fio 2,88</option>
+    <option value="400">ARMC 400 fio 2,85</option>
+    <option value="500">ARMC 500 fio 3,22</option>
+    <option value="630">ARMC 630 fio 2,99</option>
+    <option value="800">ARMC 800 fio 3,40</option>
+    <option value="1000">ARMC 1000 fio 3,20</option>
+  </select>
+
+  <br><br>
+
+ 
+  <input  style="background-color: aqua; font-weight: bolder; font-size: 20px; padding: 10px" type="number" id="metrosInput" placeholder="Metros pedidos">
+
+  <br><br>
+
+  <button style="background-color: aqua; font-weight: bolder; font-size: 20px; padding: 10px" onclick="calcular()">Calcular</button>
+
+  <br><br>
+
+  <table border="4">
+    <tr style="background-color: aqua; font-weight: bolder; font-size: 20px; padding: 10px">
+      <th>Bobinas</th>
+      <th>Metros</th>
+    </tr style="font-weight:700; font-size:13 px;">
+    <tbody id="resultadoTableBody">
+      <!-- Resultados serão exibidos aqui -->
+    </tbody>
+  </table>
+
+  <script>
+    function calcular() {
+      const tipoCabo = document.getElementById('caboSelect').value;
+      const metrosPedidos = parseFloat(document.getElementById('metrosInput').value);
+
+      const resultados = document.getElementById('resultadoTableBody');
+      resultados.innerHTML = ''; // Limpar resultados anteriores
+
+      const calculos = {
+        '240': [0.925, 0.935, 0.951],
+        '400': [0.906, 0.922, 0.944, 0.938],
+        '500': [0.941, 0.97, 0.951, 0.941],
+        '630': [1, 0.962, 0.966, 0.969, 0.988],
+        '800': [1, 0.95, 0.955, 0.957, 0.98],
+        '1000': [1, 1, 0.96, 0.967, 0.969, 0.987]
+      };
+
+      const quantidadesBobinas = [7, 12, 18, 24, 29, 30, 35];
+
+      quantidadesBobinas.forEach(bobinas => {
+        if (calculos[tipoCabo]) {
+          const percentual = calculos[tipoCabo][quantidadesBobinas.indexOf(bobinas)];
+          const metrosCalculados = (metrosPedidos * percentual) + 150;
+
+          const row = resultados.insertRow();
+          const cellBobinas = row.insertCell(0);
+          const cellMetros = row.insertCell(1);
+
+          cellBobinas.innerHTML = bobinas;
+          cellMetros.innerHTML = isNaN(metrosCalculados) ? 'Inexistente' : metrosCalculados.toFixed(0);
+
+        //   if(tipoCabo == 630 && quantidadesBobinas[0] ||
+        //      tipoCabo == 800 && quantidadesBobinas[0] ||
+        //      tipoCabo == 1000 && quantidadesBobinas[0] ||
+        //      tipoCabo == 1000 && quantidadesBobinas[1] 
+        //   ) metrosCalculados += 150;
+        } else {
+          alert('Número de bobinas não definido para este tipo de cabo.');
+        }
+      });
+    }
+  </script>
+</body>
+</html>

@@ -4,6 +4,20 @@ if(!isset($_SESSION['a'])){
     exit();
 }
 
+// CONTADOR DE VISITAS SIMPLES
+$arquivo_contador = 'contador_visitas.txt';
+$contador = 1;
+
+if (file_exists($arquivo_contador)) {
+    $contador = (int)file_get_contents($arquivo_contador);
+    $contador++;
+}
+
+file_put_contents($arquivo_contador, $contador);
+$total_visitas = $contador;
+
+
+
 // Inicializar variáveis
 $erro = false;
 $sucesso = true;
@@ -220,34 +234,34 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && !$erro) {
 ?>
 
 <!-- FORMULÁRIO COM NAVEGAÇÃO ENTRE MESES -->
-<form action="?a=calendario#resposta" method="post" class="card shadow-lg border-0 mx-auto m-5" style="max-width: 500px;">
-    <div class="card-body p-4">
-        <h4 class="card-title text-center text-primary mb-4">
+<form action="?a=calendario#resposta" method="post" class="card shadow-lg border-0 mx-auto my-4" style="max-width: 500px;">
+    <div class="card-body p-3">
+        <h4 class="card-title text-center text-primary mb-3">
             <i class="fas fa-calendar-alt me-2"></i>Consulta de Turnos
         </h4>
         
-        <!-- Navegação entre meses -->
-        <div class="row mb-4">
+        <!-- Navegação entre meses - MAIS COMPACTA -->
+        <div class="row mb-3">
             <div class="col-12">
                 <div class="d-flex justify-content-between align-items-center">
-                    <a href="<?= $url_anterior ?>" class="btn btn-outline-primary">
-                        <i class="fas fa-chevron-left"></i> Mês Anterior
+                    <a href="<?= $url_anterior ?>" class="btn btn-outline-primary btn-sm">
+                        <i class="fas fa-chevron-left"></i> <span class="d-none d-sm-inline">Mês Anterior</span>
                     </a>
                     
-                    <h5 class="text-primary mb-0 fw-bold">
+                    <h5 class="text-primary mb-0 fw-bold text-center" style="font-size: 1.1rem;">
                         <?= date('F Y', strtotime($mes_atual . '-01')) ?>
                     </h5>
                     
-                    <a href="<?= $url_seguinte ?>" class="btn btn-outline-primary">
-                        Próximo Mês <i class="fas fa-chevron-right"></i>
+                    <a href="<?= $url_seguinte ?>" class="btn btn-outline-primary btn-sm">
+                        <span class="d-none d-sm-inline">Próximo Mês</span> <i class="fas fa-chevron-right"></i>
                     </a>
                 </div>
             </div>
         </div>
         
         <div class="mb-3">
-            <label class="form-label fw-semibold text-primary h5">Turno:</label>
-            <select class="form-select" name="turnos" id="turnos" required>
+            <label class="form-label fw-semibold text-primary h6">Turno:</label>
+            <select class="form-select form-select-sm" name="turnos" id="turnos" required>
                 <option value="">Selecione...</option>
                 <option value="a" <?= ($turno == 'a') ? 'selected' : '' ?>>Turno A</option>
                 <option value="b" <?= ($turno == 'b') ? 'selected' : '' ?>>Turno B</option>
@@ -256,9 +270,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && !$erro) {
             </select>
         </div>
         
-        <div class="mb-4">
-            <label class="form-label fw-semibold text-primary h5">Data específica:</label>
-            <input type="date" class="form-control" name="data" required value="<?= $data_inserida ?>">
+        <div class="mb-3">
+            <label class="form-label fw-semibold text-primary h6">Data específica:</label>
+            <input type="date" class="form-control form-control-sm" name="data" required value="<?= $data_inserida ?>">
         </div>
         
         <button type="submit" class="btn btn-primary w-100 py-2">
@@ -349,27 +363,90 @@ document.addEventListener('DOMContentLoaded', function() {
     updateNavigationLinks();
 });
 </script>
-
 <style>
 .calendar-modern {
     background: white;
     border-radius: 15px;
     box-shadow: 0 5px 25px rgba(0,0,0,0.1);
     overflow: hidden;
+    max-width: 100%;
+    margin: 0 auto;
 }
 
 .calendar-header {
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     color: white;
-    padding: 20px;
+    padding: 15px 10px;
+}
+
+.calendar-header h3 {
+    font-size: 1.3rem;
+    margin-bottom: 5px;
+}
+
+.calendar-header p {
+    font-size: 0.9rem;
+    margin-bottom: 0;
+}
+
+/* TABELA MAIS RESPONSIVA */
+.calendar-table {
+    width: 100%;
+    min-width: 300px;
+}
+
+.calendar-table th {
+    font-size: 0.75rem;
+    padding: 8px 4px !important;
+    font-weight: 600;
+}
+
+.calendar-table td {
+    padding: 4px !important;
+    height: 60px;
+    position: relative;
+}
+
+/* AJUSTES PARA DISPOSITIVOS MÓVEIS */
+@media (max-width: 576px) {
+    .calendar-table td {
+        height: 50px;
+    }
+    
+    .calendar-header {
+        padding: 12px 8px;
+    }
+    
+    .calendar-header h3 {
+        font-size: 1.1rem;
+    }
+    
+    .day-number {
+        font-size: 0.9rem;
+    }
+}
+
+@media (max-width: 400px) {
+    .calendar-table td {
+        height: 45px;
+    }
+    
+    .calendar-table th {
+        font-size: 0.7rem;
+        padding: 6px 2px !important;
+    }
+    
+    .day-number {
+        font-size: 0.8rem;
+    }
 }
 
 .calendar-day {
     transition: all 0.3s ease;
     border: 1px solid #e9ecef;
-    height: 80px;
     vertical-align: middle;
     position: relative;
+    width: 14.28%; /* 100% / 7 dias */
 }
 
 .calendar-day:hover {
@@ -405,20 +482,51 @@ document.addEventListener('DOMContentLoaded', function() {
 }
 
 .legend-item {
-    padding: 8px 15px;
-    border-radius: 8px;
+    padding: 6px 12px;
+    border-radius: 6px;
     font-weight: 500;
+    font-size: 0.8rem;
+}
+
+/* LEGENDA RESPONSIVA */
+.legend-container {
+    gap: 8px;
+    padding: 0 10px;
+}
+
+@media (max-width: 768px) {
+    .legend-container {
+        gap: 5px;
+    }
+    
+    .legend-item {
+        padding: 4px 8px;
+        font-size: 0.75rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .legend-container {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .legend-item {
+        width: auto;
+        margin-bottom: 5px;
+    }
 }
 
 .result-card {
     background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
     border: none;
     border-radius: 15px;
+    max-width: 95%;
 }
 
 .icon-turno {
-    font-size: 3rem;
-    margin-bottom: 1rem;
+    font-size: 2.5rem;
+    margin-bottom: 0.5rem;
 }
 
 .day-feriado {
@@ -436,26 +544,77 @@ document.addEventListener('DOMContentLoaded', function() {
     position: absolute;
     top: 2px;
     right: 2px;
-    font-size: 0.7rem;
+    font-size: 0.6rem;
     color: #dc3545;
 }
 
 .day-number {
     font-weight: bold;
-    font-size: 1.1rem;
+    font-size: 1rem;
+}
+
+/* GARANTIR QUE A TABELA NÃO FAÇA SCROLL HORIZONTAL */
+.table-responsive {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* EM DISPOSITIVOS MUITO PEQUENOS, AJUSTAR MAIS */
+@media (max-width: 360px) {
+    .calendar-table td {
+        height: 40px;
+        padding: 2px !important;
+    }
+    
+    .calendar-table th {
+        font-size: 0.65rem;
+        padding: 4px 1px !important;
+    }
+    
+    .day-number {
+        font-size: 0.75rem;
+    }
+    
+    .feriado-icon {
+        font-size: 0.5rem;
+        top: 1px;
+        right: 1px;
+    }
+}
+
+/* MELHORAR VISUALIZAÇÃO EM TABLETS */
+@media (min-width: 768px) and (max-width: 1024px) {
+    .calendar-table td {
+        height: 70px;
+    }
+    
+    .calendar-header {
+        padding: 18px;
+    }
+}
+
+/* FORMULÁRIO RESPONSIVO */
+@media (max-width: 576px) {
+    .card {
+        margin: 10px !important;
+    }
+    
+    .card-body {
+        padding: 15px !important;
+    }
 }
 </style>
 
 <?php if($erro): ?>
-    <div class="alert alert-danger text-center shadow-lg rounded-3 p-4 mx-auto" style="max-width: 500px;">
+    <div class="alert alert-danger text-center shadow-lg rounded-3 p-3 mx-2" style="max-width: 500px;">
         <?= $mensagem ?>
     </div>
 <?php endif; ?>
 
 <?php if(isset($mostrar_resultado) && $mostrar_resultado): ?>
     <!-- RESULTADO DA CONSULTA -->
-    <div id="resposta" class="card result-card text-white text-center shadow-lg border-0 mb-5 mx-auto" style="max-width: 600px;">
-        <div class="card-body py-5">
+    <div id="resposta" class="card result-card text-white text-center shadow-lg border-0 mb-4 mx-auto">
+        <div class="card-body py-4">
             <?php
             $icones = [
                 'Manhã' => 'fa-sun',
@@ -470,8 +629,8 @@ document.addEventListener('DOMContentLoaded', function() {
             
             <i class="fas <?= $icone ?> icon-turno"></i>
             
-            <p class="h3 mb-3 text-white"><?= $data_inserida ?> &nbsp; Turno: <span class="badge bg-warning text-dark fs-4"><?= strtoupper($turno) ?></span></p>
-            <p class="h4 mb-4 text-white">
+            <p class="h4 mb-2 text-white"><?= $data_inserida ?> &nbsp; Turno: <span class="badge bg-warning text-dark fs-6"><?= strtoupper($turno) ?></span></p>
+            <p class="h5 mb-3 text-white">
                 Neste dia está no <?= $dia ?>º dia de <?= $rotacao ?>
             </p>
         </div>
@@ -479,9 +638,9 @@ document.addEventListener('DOMContentLoaded', function() {
 <?php endif; ?>
 
 <!-- LEGENDA E CALENDÁRIO (SEMPRE VISÍVEL) -->
-<div class="row justify-content-center mb-4">
+<div class="row justify-content-center mb-3">
     <div class="col-12">
-        <div class="d-flex flex-wrap justify-content-center gap-2">
+        <div class="d-flex flex-wrap justify-content-center legend-container">
             <?php if(isset($mostrar_resultado) && $mostrar_resultado): ?>
                 <span class="legend-item bg-danger text-white">Dia Consultado</span>
             <?php endif; ?>
@@ -496,6 +655,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
 <!-- CALENDÁRIO COMPLETO DO MÊS (SEMPRE VISÍVEL) -->
 <?php
+
+
+
 $mes_nome = date('F Y', strtotime($mes_atual . '-01'));
 $mes_nome = strtr($mes_nome, [
     'January' => 'Janeiro', 'February' => 'Fevereiro', 'March' => 'Março',
@@ -513,7 +675,7 @@ $feriados = get_feriados_portugal($this_year);
 $nomes_feriados = get_nomes_feriados($this_year);
 ?>
 
-<div class="calendar-modern mx-auto mb-5" style="max-width: 800px;">
+<div class="calendar-modern mx-auto mb-4">
     <div class="calendar-header text-center">
         <h3 class="mb-0">
             <i class="far fa-calendar-alt me-2"></i>
@@ -527,16 +689,16 @@ $nomes_feriados = get_nomes_feriados($this_year);
     </div>
     
     <div class="table-responsive">
-        <table class="table table-bordered mb-0">
+        <table class="table table-bordered mb-0 calendar-table">
             <thead class="table-light">
                 <tr>
-                    <th class="text-center p-3">Dom</th>
-                    <th class="text-center p-3">Seg</th>
-                    <th class="text-center p-3">Ter</th>
-                    <th class="text-center p-3">Qua</th>
-                    <th class="text-center p-3">Qui</th>
-                    <th class="text-center p-3">Sex</th>
-                    <th class="text-center p-3">Sab</th>
+                    <th class="text-center">Dom</th>
+                    <th class="text-center">Seg</th>
+                    <th class="text-center">Ter</th>
+                    <th class="text-center">Qua</th>
+                    <th class="text-center">Qui</th>
+                    <th class="text-center">Sex</th>
+                    <th class="text-center">Sab</th>
                 </tr>
             </thead>
             <tbody>
@@ -552,7 +714,7 @@ $nomes_feriados = get_nomes_feriados($this_year);
                     
                     for ($i = 0; $i <= 6; $i++) {
                         $display_day = " ";
-                        $css_classes = "calendar-day text-center align-middle p-3";
+                        $css_classes = "calendar-day text-center align-middle";
                         $is_feriado = false;
                         $feriado_nome = '';
                         
@@ -579,7 +741,7 @@ $nomes_feriados = get_nomes_feriados($this_year);
                             
                             // Destacar o dia que foi consultado (se houver consulta)
                             if (isset($mostrar_resultado) && $mostrar_resultado && (int)$display_day === $dia_atual_consulta) {
-                                $css_classes = 'calendar-day text-center align-middle p-3 day-current';
+                                $css_classes = 'calendar-day text-center align-middle day-current';
                             }
                             
                             echo "<td class='{$css_classes}' title='" . ($is_feriado ? $feriado_nome : $day_status['status']) . "'>";
@@ -616,7 +778,7 @@ $nomes_feriados = get_nomes_feriados($this_year);
     </div>
     
     <!-- Legenda -->
-    <div class="text-center mt-3 pb-3">
+    <div class="text-center mt-2 pb-2">
         <small class="text-muted">
             <i class="fas fa-star text-danger me-1"></i> Indica dias feriados
             <?php if($turno): ?>
@@ -624,4 +786,12 @@ $nomes_feriados = get_nomes_feriados($this_year);
             <?php endif; ?>
         </small>
     </div>
+</div>
+
+<!-- CONTADOR DE VISITAS DISCRETO -->
+<div class="text-center mt-4 mb-3">
+    <small class="text-muted" style="font-size: 0.8rem; opacity: 0.6;">
+        <i class="fas fa-eye me-1"></i>
+        <?= number_format($total_visitas, 0, '', '.') ?> visitas
+    </small>
 </div>
