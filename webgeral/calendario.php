@@ -29,9 +29,40 @@ $turno = '';
 $mes_atual = isset($_GET['mes']) ? $_GET['mes'] : date('Y-m');
 $data_inserida = $mes_atual . '-01'; // Usar primeiro dia do mês para navegação
 
-// VERIFICAR COOKIE PRIMEIRO - ANTES de qualquer processamento
-if (isset($_COOKIE['selectedTurno']) && $_COOKIE['selectedTurno'] != '') {
+// VERIFICAR PRIORIDADE: 1. Parâmetro URL, 2. Cookie, 3. POST
+$turno = '';
+
+// 1. Primeiro verifica se há turno na URL (navegação entre meses)
+if (isset($_GET['turno']) && $_GET['turno'] != '') {
+    $turno = $_GET['turno'];
+    // Atualizar cookie quando vem da URL
+    setcookie('selectedTurno', $turno, time() + (365 * 24 * 60 * 60), "/");
+}
+// 2. Se não há na URL, verifica o cookie
+elseif (isset($_COOKIE['selectedTurno']) && $_COOKIE['selectedTurno'] != '') {
     $turno = $_COOKIE['selectedTurno'];
+}
+
+// 3. O POST tem prioridade máxima (quando o formulário é submetido)
+if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+    if (isset($_POST['data']) && $_POST['data'] != '') {
+        $data_inserida = $_POST['data'];
+        $mes_atual = substr($data_inserida, 0, 7); // YYYY-MM
+    } else {
+        $erro = true;
+        $sucesso = false;
+        $mensagem = '<i class="fas fa-calendar-times fa-2x mb-3"></i><br><span class="h4">Por favor, selecione uma data.</span>';
+    }
+
+    if (isset($_POST['turnos']) && $_POST['turnos'] != '') {
+        $turno = $_POST['turnos'];
+        // ATUALIZAR COOKIE quando o formulário é submetido
+        setcookie('selectedTurno', $turno, time() + (365 * 24 * 60 * 60), "/");
+    } else {
+        $erro = true;
+        $sucesso = false;
+        $mensagem = '<i class="fas fa-clipboard-list fa-2x mb-3"></i><br><span class="h4">Turno não selecionado.</span>';
+    }
 }
 
 // Validação dos dados do formulário
@@ -236,51 +267,568 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && !$erro) {
 }
 ?>
 
+
+
+
 <!-- FORMULÁRIO COM NAVEGAÇÃO ENTRE MESES -->
 <form action="?a=calendario#resposta" method="post" class="card shadow-lg border-0 mx-auto my-4" style="max-width: 500px;">
     <div class="card-body p-3">
         <h4 class="card-title text-center text-primary mb-3">
-            <i class="fas fa-calendar-alt me-2"></i>Consulta de Turnos
+            <i class="fas fa-calendar-alt me-2"></i> Consulta de Turnos
         </h4>
-        
-        <!-- Navegação entre meses - MAIS COMPACTA -->
-        <div class="row mb-3">
-            <div class="col-12">
+
+<!-- Navegação entre meses - DESIGN MODERNO -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm bg-gradient-primary">
+            <div class="card-body py-3">
                 <div class="d-flex justify-content-between align-items-center">
-                    <a href="<?= $url_anterior ?>" class="btn btn-outline-primary btn-sm">
-                        <i class="fas fa-chevron-left"></i> <span class="d-none d-sm-inline">Mês Anterior</span>
+                    <!-- Mês Anterior -->
+                    <a href="<?= $url_anterior ?>" class="btn btn-light btn-sm px-3 py-2 rounded-pill shadow-sm hover-lift">
+                        <i class="fas fa-chevron-left me-1"></i>
+                        <span class="d-none d-sm-inline">Anterior</span>
                     </a>
                     
-                    <h5 class="text-primary mb-0 fw-bold text-center" style="font-size: 1.1rem;">
-                        <?= date('F Y', strtotime($mes_atual . '-01')) ?>
-                    </h5>
+                    <!-- Mês Atual -->
+                    <div class="text-center">
+                        <h4 class="text-white mb-0 fw-bold">
+                            <i class="far fa-calendar me-2"></i>
+                            <?= date('F Y', strtotime($mes_atual . '-01')) ?>
+                        </h4>
+                        <small class="text-light h6">Navegação entre meses</small>
+                    </div>
                     
-                    <a href="<?= $url_seguinte ?>" class="btn btn-outline-primary btn-sm">
-                        <span class="d-none d-sm-inline">Próximo Mês</span> <i class="fas fa-chevron-right"></i>
+                    <!-- Próximo Mês -->
+                    <a href="<?= $url_seguinte ?>" class="btn btn-light btn-sm px-3 py-2 rounded-pill shadow-sm hover-lift">
+                        <span class="d-none d-sm-inline">Próximo</span>
+                        <i class="fas fa-chevron-right ms-1"></i>
                     </a>
                 </div>
             </div>
         </div>
+    </div>
+</div>
+
+<style>
+.bg-gradient-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+}
+
+.hover-lift {
+    transition: all 0.3s ease;
+}
+
+.hover-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+</style>
+
+<style>
+.hover-scale {
+    transition: all 0.3s ease;
+}
+
+.hover-scale:hover {
+    transform: scale(1.1);
+}
+</style>
+
+<style>
+
+/* Animações suaves */
+.nav-meses {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Efeitos de hover melhorados */
+.btn-nav:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+}
+
+/* Gradientes modernos */
+.gradient-blue {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.gradient-light {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+}
+
+</style>
+
+<div class="mb-4">
+    <label class="form-label fw-semibold text-primary h5 mb-3 d-block">
+        <i class="fas fa-users-clock me-2"></i>Selecionar Turno:
+    </label>
+    
+    <div class="row g-3">
+        <?php
+        // CALCULAR TURNOS PARA A DATA ATUAL - VERSÃO CORRIGIDA
+        $data_atual = date('Y-m-d');
+        $timestamp_atual = strtotime($data_atual);
+
+        // Usar a mesma lógica que o calendário usa
+        function get_turno_actual($turno_letra) {
+            $data_atual = date('Y-m-d');
+            $timestamp = strtotime($data_atual);
+            
+            // DATAS DE INÍCIO DOS TURNOS (mesmas do calendário)
+            $inicios_turnos = [
+                'a' => strtotime('2020-07-23'),
+                'b' => strtotime('2020-07-05'), 
+                'c' => strtotime('2020-07-11'),
+                'd' => strtotime('2020-07-17')
+            ];
+            
+            // ESTRUTURA DO CICLO (mesma do calendário)
+            $estrutura_ciclo = [
+                'tarde' => ['dias' => 6, 'duracao' => 6 * 86400],
+                'folga_tarde' => ['dias' => 2, 'duracao' => 2 * 86400],
+                'manha' => ['dias' => 6, 'duracao' => 6 * 86400],
+                'folga_manha' => ['dias' => 2, 'duracao' => 2 * 86400],
+                'noite' => ['dias' => 6, 'duracao' => 6 * 86400],
+                'folga_noite' => ['dias' => 4, 'duracao' => 4 * 86400]
+            ];
+            
+            $CICLO_COMPLETO = 24 * 86400; // 24 dias em segundos
+            
+            if (!isset($inicios_turnos[$turno_letra])) return 'Indefinido';
+            
+            $inicio_turno = $inicios_turnos[$turno_letra];
+            $diferenca = $timestamp - $inicio_turno;
+            $ciclos_completos = floor($diferenca / $CICLO_COMPLETO);
+            $tempo_no_ciclo_atual = $diferenca - ($ciclos_completos * $CICLO_COMPLETO);
+            
+            $tempo_acumulado = 0;
+            
+            foreach ($estrutura_ciclo as $fase => $dados) {
+                $inicio_fase = $tempo_acumulado;
+                $fim_fase = $tempo_acumulado + $dados['duracao'];
+                
+                if ($tempo_no_ciclo_atual >= $inicio_fase && $tempo_no_ciclo_atual < $fim_fase) {
+                    $nomes_fases = [
+                        'tarde' => 'Tarde',
+                        'manha' => 'Manhã', 
+                        'noite' => 'Noite',
+                        'folga_tarde' => 'Folga',
+                        'folga_manha' => 'Folga',
+                        'folga_noite' => 'Folga'
+                    ];
+                    return $nomes_fases[$fase] ?? 'Indefinido';
+                }
+                
+                $tempo_acumulado = $fim_fase;
+            }
+            
+            return 'Indefinido';
+        }
+
+        // Calcular cada turno usando a nova função
+        $turno_a_rotacao = get_turno_actual('a');
+        $turno_b_rotacao = get_turno_actual('b');
+        $turno_c_rotacao = get_turno_actual('c');
+        $turno_d_rotacao = get_turno_actual('d');
+
+        // DEBUG
+        error_log("=== NOVO CÁLCULO ===");
+        error_log("TURNO A: " . $turno_a_rotacao);
+        error_log("TURNO B: " . $turno_b_rotacao);
+        error_log("TURNO C: " . $turno_c_rotacao);
+        error_log("TURNO D: " . $turno_d_rotacao);
+
+        // Função para obter ícone baseado no turno
+        function get_turno_icon($rotacao) {
+            if (!$rotacao) return 'fa-clock';
+            if (strpos($rotacao, 'Manhã') !== false) return 'fa-sun';
+            if (strpos($rotacao, 'Tarde') !== false) return 'fa-cloud-sun';
+            if (strpos($rotacao, 'Noite') !== false) return 'fa-moon';
+            if (strpos($rotacao, 'Folga') !== false) return 'fa-umbrella-beach';
+            return 'fa-clock';
+        }
         
-        <div class="mb-3">
-            <label class="form-label fw-semibold text-primary h6">Turno:</label>
-            <select class="form-select form-select-sm" name="turnos" id="turnos" required>
-                <option value="">Selecione...</option>
-                <option value="a" <?= ($turno == 'a') ? 'selected' : '' ?>>Turno A</option>
-                <option value="b" <?= ($turno == 'b') ? 'selected' : '' ?>>Turno B</option>
-                <option value="c" <?= ($turno == 'c') ? 'selected' : '' ?>>Turno C</option>
-                <option value="d" <?= ($turno == 'd') ? 'selected' : '' ?>>Turno D</option>
-            </select>
+        // Função para obter classe CSS baseado no turno (cores do calendário)
+        function get_turno_status_class($rotacao) {
+            if (!$rotacao) return 'bg-danger text-white';
+            if (strpos($rotacao, 'Manhã') !== false) return 'bg-warning text-dark';
+            if (strpos($rotacao, 'Tarde') !== false) return 'bg-primary text-white';
+            if (strpos($rotacao, 'Noite') !== false) return 'bg-secondary text-white';
+            if (strpos($rotacao, 'Folga') !== false) return 'bg-success text-white';
+            return 'bg-danger text-white';
+        }
+        
+        // Função para obter texto resumido do turno
+        function get_turno_resumo($rotacao) {
+            if (!$rotacao) return 'Indefinido';
+            if (strpos($rotacao, 'Manhã') !== false) return 'Manhã';
+            if (strpos($rotacao, 'Tarde') !== false) return 'Tarde';
+            if (strpos($rotacao, 'Noite') !== false) return 'Noite';
+            if (strpos($rotacao, 'Folga') !== false) return 'Folga';
+            return 'Indefinido';
+        }
+        ?>
+        
+        <!-- Turno A - Alpha -->
+        <div class="col-6 col-md-3">
+            <div class="turno-card <?= ($turno == 'a') ? 'selected' : '' ?>" data-turno="a">
+                <div class="turno-icon">
+                    <i class="fas <?= get_turno_icon($turno_a_rotacao) ?>"></i>
+                </div>
+                <div class="turno-text">
+                    <span class="turno-label">Turno A</span>
+                    <small class="turno-desc">Equipa Alpha</small>
+                    <div class="turno-status">
+                        <span class="status-badge badge <?= get_turno_status_class($turno_a_rotacao) ?>">
+                            <?= get_turno_resumo($turno_a_rotacao) ?>
+                        </span>
+                    </div>
+                </div>
+                <input type="radio" name="turnos" value="a" <?= ($turno == 'a') ? 'checked' : '' ?> class="turno-input">
+            </div>
         </div>
         
-        <div class="mb-3">
-            <label class="form-label fw-semibold text-primary h6">Data específica:</label>
-            <input type="date" class="form-control form-control-sm" name="data" required value="<?= $data_inserida ?>">
+        <!-- Turno B - Beta -->
+        <div class="col-6 col-md-3">
+            <div class="turno-card <?= ($turno == 'b') ? 'selected' : '' ?>" data-turno="b">
+                <div class="turno-icon">
+                    <i class="fas <?= get_turno_icon($turno_b_rotacao) ?>"></i>
+                </div>
+                <div class="turno-text">
+                    <span class="turno-label">Turno B</span>
+                    <small class="turno-desc">Equipa Beta</small>
+                    <div class="turno-status">
+                        <span class="status-badge badge <?= get_turno_status_class($turno_b_rotacao) ?>">
+                            <?= get_turno_resumo($turno_b_rotacao) ?>
+                        </span>
+                    </div>
+                </div>
+                <input type="radio" name="turnos" value="b" <?= ($turno == 'b') ? 'checked' : '' ?> class="turno-input">
+            </div>
         </div>
         
-        <button type="submit" class="btn btn-primary w-100 py-2">
-            <i class="fas fa-search me-2"></i>Consultar
-        </button>
+        <!-- Turno C - Charlie -->
+        <div class="col-6 col-md-3">
+            <div class="turno-card <?= ($turno == 'c') ? 'selected' : '' ?>" data-turno="c">
+                <div class="turno-icon">
+                    <i class="fas <?= get_turno_icon($turno_c_rotacao) ?>"></i>
+                </div>
+                <div class="turno-text">
+                    <span class="turno-label">Turno C</span>
+                    <small class="turno-desc">Equipa Charlie</small>
+                    <div class="turno-status">
+                        <span class="status-badge badge <?= get_turno_status_class($turno_c_rotacao) ?>">
+                            <?= get_turno_resumo($turno_c_rotacao) ?>
+                        </span>
+                    </div>
+                </div>
+                <input type="radio" name="turnos" value="c" <?= ($turno == 'c') ? 'checked' : '' ?> class="turno-input">
+            </div>
+        </div>
+        
+        <!-- Turno D - Delta -->
+        <div class="col-6 col-md-3">
+            <div class="turno-card <?= ($turno == 'd') ? 'selected' : '' ?>" data-turno="d">
+                <div class="turno-icon">
+                    <i class="fas <?= get_turno_icon($turno_d_rotacao) ?>"></i>
+                </div>
+                <div class="turno-text">
+                    <span class="turno-label">Turno D</span>
+                    <small class="turno-desc">Equipa Delta</small>
+                    <div class="turno-status">
+                        <span class="status-badge badge <?= get_turno_status_class($turno_d_rotacao) ?>">
+                            <?= get_turno_resumo($turno_d_rotacao) ?>
+                        </span>
+                    </div>
+                </div>
+                <input type="radio" name="turnos" value="d" <?= ($turno == 'd') ? 'checked' : '' ?> class="turno-input">
+            </div>
+        </div>
+    </div>
+    
+    <div class="text-center mt-3">
+        <span class="badge bg-primary bg-opacity-10 p-2 text-light">
+            <i class="fas fa-calendar-day me-1"></i> Turnos no estado hoje: <?= date('d/m/Y') ?><br><br>
+            <i class="fas fa-mouse-pointer ms-2 me-1"></i> Clica para selecionar qual pretendes verificar
+        </span>
+    </div>
+</div>
+
+<style>
+.turno-card {
+    background: white;
+    border: 2px solid #e9ecef;
+    border-radius: 15px;
+    padding: 15px 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 140px;
+}
+
+.turno-card:hover {
+    transform: translateY(-3px);
+    border-color: #007bff;
+    box-shadow: 0 8px 20px rgba(0, 123, 255, 0.15);
+}
+
+.turno-card.selected {
+    border-color: #007bff;
+    background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+    color: white;
+    box-shadow: 0 8px 25px rgba(0, 123, 255, 0.3);
+}
+
+.turno-icon {
+    font-size: 1.8rem;
+    margin-bottom: 8px;
+    transition: all 0.3s ease;
+}
+
+.turno-card.selected .turno-icon {
+    transform: scale(1.1);
+    color: white;
+}
+
+.turno-label {
+    font-weight: 600;
+    font-size: 1rem;
+    display: block;
+    margin-bottom: 4px;
+}
+
+.turno-desc {
+    opacity: 0.8;
+    font-size: 0.75rem;
+    margin-bottom: 6px;
+    min-height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.turno-card.selected .turno-desc {
+    opacity: 0.9;
+}
+
+.turno-status {
+    margin-top: 6px;
+}
+
+.status-badge {
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border: 1px solid transparent;
+}
+
+/* Quando selecionado, os badges ficam com estilo mais suave */
+.turno-card.selected .status-badge {
+    background: rgba(255, 255, 255, 0.3) !important;
+    color: white !important;
+    border: 1px solid rgba(255, 255, 255, 0.5) !important;
+    backdrop-filter: blur(5px);
+}
+
+.turno-input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Cores específicas para cada turno baseado no ícone */
+.turno-card[data-turno="a"] .turno-icon { color: #e2c56fff; }
+.turno-card[data-turno="b"] .turno-icon { color: #554ad1ff; }
+.turno-card[data-turno="c"] .turno-icon { color: #837c90; }
+.turno-card[data-turno="d"] .turno-icon { color: #11c61aff; }
+
+.turno-card.selected[data-turno="a"] { background: linear-gradient(135deg, #dfcc94ff 0%, #efe19cff 100%); }
+.turno-card.selected[data-turno="b"] { background: linear-gradient(135deg, #6f6b9bff 0%, #9089ddff 100%); }
+.turno-card.selected[data-turno="c"] { background: linear-gradient(135deg, #b2a8c3ff 0%, #a296b3ff 100%); }
+.turno-card.selected[data-turno="d"] { background: linear-gradient(135deg, #c3ead0ff 0%, #87bc95ff 100%); }
+
+/* Responsividade */
+@media (max-width: 576px) {
+    .turno-card {
+        padding: 12px 8px;
+        min-height: 130px;
+    }
+    
+    .turno-icon {
+        font-size: 1.5rem;
+    }
+    
+    .turno-label {
+        font-size: 0.9rem;
+    }
+    
+    .turno-desc {
+        font-size: 0.7rem;
+        min-height: 18px;
+    }
+    
+    .status-badge {
+        font-size: 0.65rem;
+        padding: 3px 8px;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const turnoCards = document.querySelectorAll('.turno-card');
+    
+    turnoCards.forEach(card => {
+        card.addEventListener('click', function() {
+            // Remover seleção de todos
+            turnoCards.forEach(c => c.classList.remove('selected'));
+            
+            // Adicionar seleção ao card clicado
+            this.classList.add('selected');
+            
+            // Marcar o radio button correspondente
+            const radio = this.querySelector('.turno-input');
+            radio.checked = true;
+            
+            // Disparar evento change para qualquer script que dependa dele
+            radio.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+    });
+});
+</script>
+
+
+
+
+
+
+
+
+
+<div class="mb-4">
+    <div class="card border-0 shadow-sm hover-card" style="cursor: pointer;" onclick="focusDateInput()">
+        <div class="card-body p-4">
+            <div class="row align-items-center">
+                <div class="col-auto">
+                    <div class="bg-primary rounded-circle p-3 text-white">
+                        <i class="fas fa-calendar-check fa-2x"></i>
+                    </div>
+                </div>
+                <div class="col">
+                    <label class="form-label fw-bold text-primary h5 mb-2 d-block">
+                        📅 Data especifica para Consulta
+                    </label>
+                    <div class="input-group">
+                        <input type="date" 
+                               class="form-control form-control-lg border-0 bg-light py-3" 
+                               name="data" 
+                               id="dataInput"
+                               required 
+                               value="<?= $data_inserida ?>"
+                               style="font-size: 1.2rem; font-weight: 600; background: transparent !important;">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+      <div class="text-center mt-2">
+        <span class="badge bg-primary bg-opacity-10 p-2 text-light">
+            <i class="fas fa-hand-pointer me-1"></i> Clique em qualquer lugar para selecionar data
+        </span>
+    </div>
+</div>
+
+<button type="submit" class="btn btn-primary w-100 py-3 btn-lg shadow-lg hover-lift gradient-btn">
+    <i class="fas fa-search me-2"></i> Consultar Agora
+</button>
+
+<style>
+.hover-card {
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+    background: linear-gradient(135deg, #33f9ff 0%, #aaffff 100%);
+}
+
+.hover-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 40px rgba(0, 123, 255, 0.15) !important;
+    border-color: #007bff;
+}
+
+.hover-card:active {
+    transform: translateY(-2px);
+}
+
+.gradient-btn {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    transition: all 0.3s ease;
+}
+
+.gradient-btn:hover {
+    background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+    transform: translateY(-3px);
+    box-shadow: 0 12px 30px rgba(118, 75, 162, 0.4);
+}
+
+#dataInput {
+    cursor: pointer;
+}
+
+#dataInput:focus {
+    box-shadow: none !important;
+    background: transparent !important;
+}
+</style>
+
+<script>
+function focusDateInput() {
+    const dataInput = document.getElementById('dataInput');
+    dataInput.focus();
+    
+    // Tentar abrir o date picker nativo
+    if (dataInput.showPicker) {
+        dataInput.showPicker();
+    }
+}
+
+// Adicionar efeito de clique no card
+document.addEventListener('DOMContentLoaded', function() {
+    const card = document.querySelector('.hover-card');
+    const dataInput = document.getElementById('dataInput');
+    
+    card.addEventListener('click', function(e) {
+        if (e.target !== dataInput) {
+            focusDateInput();
+        }
+    });
+    
+    // Feedback visual quando o input está focado
+    dataInput.addEventListener('focus', function() {
+        card.style.borderColor = '#007bff';
+        card.style.boxShadow = '0 0 0 3px rgba(0, 123, 255, 0.1)';
+    });
+    
+    dataInput.addEventListener('blur', function() {
+        card.style.borderColor = 'transparent';
+        card.style.boxShadow = '';
+    });
+});
+</script>
+
+
+
+
     </div>
 </form>
 
@@ -310,61 +858,118 @@ function getCookie(name) {
 
 // Quando a página carregar
 document.addEventListener('DOMContentLoaded', function() {
-    var turnosSelect = document.getElementById('turnos');
+    // DEBUG: Verificar o que está carregado
+    console.log("=== INICIALIZAÇÃO ===");
     
     // Tentar obter o turno da URL primeiro
     var urlParams = new URLSearchParams(window.location.search);
     var turnoUrl = urlParams.get('turno');
+    var savedTurno = getCookie('selectedTurno');
     
-    // Carregar o valor do cookie ou da URL
-    var savedTurno = turnoUrl || getCookie('selectedTurno');
-    if (savedTurno && turnosSelect) {
-        turnosSelect.value = savedTurno;
+    console.log("Turno da URL:", turnoUrl);
+    console.log("Turno do Cookie:", savedTurno);
+    
+    // PRIORIDADE: URL > Cookie
+    var currentTurno = turnoUrl || savedTurno;
+    
+    console.log("Turno selecionado:", currentTurno);
+    
+    // Selecionar o card correto baseado no turno atual
+    if (currentTurno) {
+        const turnoCards = document.querySelectorAll('.turno-card');
+        turnoCards.forEach(card => {
+            if (card.getAttribute('data-turno') === currentTurno) {
+                card.classList.add('selected');
+                const radio = card.querySelector('.turno-input');
+                if (radio) radio.checked = true;
+            } else {
+                card.classList.remove('selected');
+            }
+        });
         
-        // Atualizar o cookie se veio da URL
-        if (turnoUrl) {
+        // Atualizar cookie se veio da URL
+        if (turnoUrl && turnoUrl !== savedTurno) {
             setCookie('selectedTurno', turnoUrl, 365);
+            console.log("Cookie atualizado para:", turnoUrl);
         }
     }
 
-    // Definir o cookie quando o formulário é enviado
-    var form = document.querySelector('form');
-    if (form) {
-        form.addEventListener('submit', function() {
-            var selectedTurno = turnosSelect ? turnosSelect.value : '';
-            if (selectedTurno) {
-                setCookie('selectedTurno', selectedTurno, 365);
+    // Atualizar links de navegação com o turno atual
+    function updateNavigationLinks() {
+        const currentTurno = getCurrentSelectedTurno();
+        console.log("Atualizando links com turno:", currentTurno);
+        
+        const navLinks = document.querySelectorAll('a[href*="?a=calendario&mes="]');
+        
+        navLinks.forEach(link => {
+            let href = link.getAttribute('href');
+            if (href && currentTurno) {
+                // Remover parâmetro turno existente se houver
+                href = href.replace(/&turno=[^&]*/, '');
+                
+                // Adicionar o turno atual
+                const separator = href.includes('?') ? '&' : '?';
+                link.setAttribute('href', href + separator + 'turno=' + currentTurno);
+                
+                console.log("Link atualizado:", link.getAttribute('href'));
             }
         });
     }
     
-    // Atualizar links de navegação com o turno atual
-    function updateNavigationLinks() {
-        var currentTurno = turnosSelect ? turnosSelect.value : '';
-        var prevLinks = document.querySelectorAll('a[href*="?a=calendario&mes="]');
-        
-        if (currentTurno) {
-            // Atualizar links existentes
-            prevLinks.forEach(function(link) {
-                var href = link.getAttribute('href');
-                if (href && !href.includes('turno=')) {
-                    var separator = href.includes('?') ? '&' : '?';
-                    link.setAttribute('href', href + separator + 'turno=' + currentTurno);
-                }
-            });
+    // Função para obter o turno atualmente selecionado
+    function getCurrentSelectedTurno() {
+        const selectedCard = document.querySelector('.turno-card.selected');
+        if (selectedCard) {
+            return selectedCard.getAttribute('data-turno');
         }
+        
+        // Fallback: verificar radios checked
+        const checkedRadio = document.querySelector('.turno-input:checked');
+        if (checkedRadio) {
+            return checkedRadio.value;
+        }
+        
+        return getCookie('selectedTurno') || '';
     }
     
-    // Atualizar links quando o turno mudar
-    if (turnosSelect) {
-        turnosSelect.addEventListener('change', function() {
-            setCookie('selectedTurno', this.value, 365);
+    // Atualizar links quando um turno é selecionado
+    const turnoCards = document.querySelectorAll('.turno-card');
+    turnoCards.forEach(card => {
+        card.addEventListener('click', function() {
+            const selectedTurno = this.getAttribute('data-turno');
+            console.log("Turno clicado:", selectedTurno);
+            
+            // Remover seleção de todos
+            turnoCards.forEach(c => c.classList.remove('selected'));
+            
+            // Adicionar seleção ao card clicado
+            this.classList.add('selected');
+            
+            // Marcar o radio button correspondente
+            const radio = this.querySelector('.turno-input');
+            radio.checked = true;
+            
+            // Atualizar cookie
+            setCookie('selectedTurno', selectedTurno, 365);
+            console.log("Cookie definido para:", selectedTurno);
+            
+            // Atualizar links de navegação
             updateNavigationLinks();
+            
+            // Disparar evento change
+            radio.dispatchEvent(new Event('change', { bubbles: true }));
         });
-    }
+    });
     
+    // Atualizar links inicialmente
     updateNavigationLinks();
+    
+    // Debug final
+    console.log("=== INICIALIZAÇÃO COMPLETA ===");
+    console.log("Turno final:", getCurrentSelectedTurno());
 });
+
+
 </script>
 <style>
 .calendar-modern {
@@ -640,9 +1245,8 @@ document.addEventListener('DOMContentLoaded', function() {
     </div>
 <?php endif; ?>
 
-
 <!-- Legenda Completa -->
-<div class="row justify-content-center mb-3">
+<div class="row justify-content-center  mb-2 mt-3">
     <div class="col-12">
         <!-- Título -->
         <div class="text-center mb-2">
@@ -664,24 +1268,7 @@ document.addEventListener('DOMContentLoaded', function() {
             <?php endif; ?>
         </div>
         
-        <!-- Legenda dos Feriados -->
-        <div class="d-flex flex-wrap justify-content-center gap-2">
-            <span class="legend-item m-1 px-3 py-2" 
-                style="background: linear-gradient(135deg, #ff9999 0%, #ff6666 100%); 
-                color: #fff; border: 1px solid #dc3545;">
-                <i class="fas fa-star me-1"></i>Feriado Nacional
-            </span>
-            <span class="legend-item m-1 px-3 py-2" 
-                style="background: linear-gradient(135deg, #99ccff 0%, #6699ff 100%); 
-                color: #fff; border: 1px solid #007bff;">
-                <i class="fas fa-star me-1"></i>Feriado Religioso
-            </span>
-            <span class="legend-item m-1 px-3 py-2" 
-                style="background: linear-gradient(135deg, #99ff99 0%, #66cc66 100%); 
-                color: #fff; border: 1px solid #28a745;">
-                <i class="fas fa-star me-1"></i>Feriado Municipal
-            </span>
-        </div>
+       
     </div>
 </div>
 
@@ -891,6 +1478,25 @@ $nomes_feriados = get_nomes_feriados($this_year);
             <?php endif; ?>
         </small>
     </div>
+
+     <!-- Legenda dos Feriados -->
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+            <span class="legend-item m-1 px-3 py-2" 
+                style="background: linear-gradient(135deg, #ff9999 0%, #ff6666 100%); 
+                color: #fff; border: 1px solid #dc3545;">
+                <i class="fas fa-star me-1"></i>Feriado Nacional
+            </span>
+            <span class="legend-item m-1 px-3 py-2" 
+                style="background: linear-gradient(135deg, #99ccff 0%, #6699ff 100%); 
+                color: #fff; border: 1px solid #007bff;">
+                <i class="fas fa-star me-1"></i>Feriado Religioso
+            </span>
+            <span class="legend-item m-1 px-3 py-2" 
+                style="background: linear-gradient(135deg, #99ff99 0%, #66cc66 100%); 
+                color: #fff; border: 1px solid #28a745;">
+                <i class="fas fa-star me-1"></i>Feriado Municipal
+            </span>
+        </div>
 </div>
     
 
