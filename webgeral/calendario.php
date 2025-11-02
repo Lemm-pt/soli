@@ -113,34 +113,37 @@ function get_feriados_portugal($year) {
     
     // Feriados móveis (Páscoa e relacionados)
     $easter = easter_date($year);
-    $feriados[] = date('Y-m-d', $easter - (2 * 24 * 60 * 60)); // Sexta-feira Santa
-    $feriados[] = date('Y-m-d', $easter);                      // Páscoa
-    $feriados[] = date('Y-m-d', $easter + (60 * 24 * 60 * 60)); // Corpo de Deus
+    $feriados[] = date('Y-m-d', $easter - (1 * 24 * 60 * 60)); // Sexta-feira Santa
+    $feriados[] = date('Y-m-d', $easter + (1 * 24 * 60 * 60));                      // Páscoa
+    $feriados[] = date('Y-m-d', $easter + (61 * 24 * 60 * 60)); // Corpo de Deus
+    $feriados[] = date('Y-m-d', $easter - (46 * 24 * 60 * 60)); // Carnaval
     
     return $feriados;
 }
 
 // Função para obter nomes dos feriados
+// Função para obter nomes e tipos dos feriados
 function get_nomes_feriados($year) {
     $nomes = array(
-        $year . '-01-01' => 'Ano Novo',
-        $year . '-04-25' => 'Dia da Liberdade',
-        $year . '-05-01' => 'Dia do Trabalhador',
-        $year . '-06-10' => 'Dia de Portugal',
-        $year . '-08-15' => 'Assunção de Nossa Senhora',
-        $year . '-08-19' => 'Feriado Municipal - Esposende',
-        $year . '-10-05' => 'Implantação da República',
-        $year . '-11-01' => 'Todos os Santos',
-        $year . '-12-01' => 'Restauração da Independência',
-        $year . '-12-08' => 'Imaculada Conceição',
-        $year . '-12-25' => 'Natal'
+        $year . '-01-01' => ['nome' => 'Ano Novo', 'tipo' => 'Nacional'],
+        $year . '-04-25' => ['nome' => 'Dia da Liberdade', 'tipo' => 'Nacional'],
+        $year . '-05-01' => ['nome' => 'Dia do Trabalhador', 'tipo' => 'Nacional'],
+        $year . '-06-10' => ['nome' => 'Dia de Portugal', 'tipo' => 'Nacional'],
+        $year . '-08-15' => ['nome' => 'Assunção de Nossa Senhora', 'tipo' => 'Religioso'],
+        $year . '-08-19' => ['nome' => 'Feriado Municipal - Esposende', 'tipo' => 'Municipal'],
+        $year . '-10-05' => ['nome' => 'Implantação da República', 'tipo' => 'Nacional'],
+        $year . '-11-01' => ['nome' => 'Todos os Santos', 'tipo' => 'Religioso'],
+        $year . '-12-01' => ['nome' => 'Restauração da Independência', 'tipo' => 'Nacional'],
+        $year . '-12-08' => ['nome' => 'Imaculada Conceição', 'tipo' => 'Religioso'],
+        $year . '-12-25' => ['nome' => 'Natal', 'tipo' => 'Religioso']
     );
     
     // Adicionar nomes para feriados móveis
     $easter = easter_date($year);
-    $nomes[date('Y-m-d', $easter - (2 * 24 * 60 * 60))] = 'Sexta-feira Santa';
-    $nomes[date('Y-m-d', $easter)] = 'Páscoa';
-    $nomes[date('Y-m-d', $easter + (60 * 24 * 60 * 60))] = 'Corpo de Deus';
+    $nomes[date('Y-m-d', $easter - (1 * 24 * 60 * 60))] = ['nome' => 'Sexta-feira Santa', 'tipo' => 'Religioso'];
+    $nomes[date('Y-m-d', $easter + (1 * 24 * 60 * 60))] = ['nome' => 'Páscoa', 'tipo' => 'Religioso'];
+    $nomes[date('Y-m-d', $easter + (61 * 24 * 60 * 60))] = ['nome' => 'Corpo de Deus', 'tipo' => 'Religioso'];
+    $nomes[date('Y-m-d', $easter - (46 * 24 * 60 * 60))] = ['nome' => 'Carnaval', 'tipo' => 'Nacional'];
     
     return $nomes;
 }
@@ -637,26 +640,112 @@ document.addEventListener('DOMContentLoaded', function() {
     </div>
 <?php endif; ?>
 
-<!-- LEGENDA E CALENDÁRIO (SEMPRE VISÍVEL) -->
+
+<!-- Legenda Completa -->
 <div class="row justify-content-center mb-3">
     <div class="col-12">
-        <div class="d-flex flex-wrap justify-content-center legend-container">
+        <!-- Título -->
+        <div class="text-center mb-2">
+            <span class="legend-item d-inline-block px-4 py-2" 
+                style="background: aquamarine; 
+                color: #000; border: 1px solid #e7cd0cff; border-radius: 10px;">
+                As cores mostram o turno para cada dia</span>
+        </div>
+        
+        <!-- Itens da legenda -->
+        <div class="d-flex flex-wrap justify-content-center gap-2 mb-3">
+            <span class="legend-item bg-success text-white m-1 px-3 py-2">Folga</span>
+            <span class="legend-item bg-warning text-dark m-1 px-3 py-2">Manhã</span>
+            <span class="legend-item bg-primary text-white m-1 px-3 py-2">Tarde</span>
+            <span class="legend-item bg-secondary text-white m-1 px-3 py-2">Noite</span>
+            
             <?php if(isset($mostrar_resultado) && $mostrar_resultado): ?>
-                <span class="legend-item bg-danger text-white">Dia Consultado</span>
+            <span class="legend-item bg-danger text-white m-1 px-3 py-2">Dia Consultado</span>
             <?php endif; ?>
-            <span class="legend-item bg-success text-white">Folga</span>
-            <span class="legend-item bg-warning text-dark">Manhã</span>
-            <span class="legend-item bg-primary text-white">Tarde</span>
-            <span class="legend-item bg-secondary text-white">Noite</span>
-            <span class="legend-item" style="background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%); color: #856404; border: 1px solid #ffc107;">Feriado</span>
+        </div>
+        
+        <!-- Legenda dos Feriados -->
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+            <span class="legend-item m-1 px-3 py-2" 
+                style="background: linear-gradient(135deg, #ff9999 0%, #ff6666 100%); 
+                color: #fff; border: 1px solid #dc3545;">
+                <i class="fas fa-star me-1"></i>Feriado Nacional
+            </span>
+            <span class="legend-item m-1 px-3 py-2" 
+                style="background: linear-gradient(135deg, #99ccff 0%, #6699ff 100%); 
+                color: #fff; border: 1px solid #007bff;">
+                <i class="fas fa-star me-1"></i>Feriado Religioso
+            </span>
+            <span class="legend-item m-1 px-3 py-2" 
+                style="background: linear-gradient(135deg, #99ff99 0%, #66cc66 100%); 
+                color: #fff; border: 1px solid #28a745;">
+                <i class="fas fa-star me-1"></i>Feriado Municipal
+            </span>
         </div>
     </div>
 </div>
 
-<!-- CALENDÁRIO COMPLETO DO MÊS (SEMPRE VISÍVEL) -->
+<style>
+.legend-item {
+    border-radius: 8px;
+    font-weight: 500;
+    font-size: 0.85rem;
+    white-space: nowrap;
+}
+
+@media (max-width: 576px) {
+    .legend-item {
+        font-size: 0.75rem;
+        padding: 6px 12px !important;
+    }
+}
+
+.feriado-info {
+    position: relative;
+    margin-top: 2px;
+}
+
+.feriado-icon {
+    position: absolute;
+    top: -15px;
+    right: 2px;
+    font-size: 0.6rem;
+    color: #dc3545;
+}
+
+.feriado-nome {
+    color: #856404;
+    font-weight: 500;
+    line-height: 1;
+}
+
+/* Melhorar a visualização em mobile */
+@media (max-width: 768px) {
+    .feriado-nome {
+        font-size: 0.55rem !important;
+    }
+}
+
+/* Cores diferentes para tipos de feriados */
+.day-feriado[title*="Nacional"] {
+    background: linear-gradient(135deg, #ff9999 0%, #ff6666 100%) !important;
+    border: 2px solid #dc3545 !important;
+}
+
+.day-feriado[title*="Religioso"] {
+    background: linear-gradient(135deg, #99ccff 0%, #6699ff 100%) !important;
+    border: 2px solid #007bff !important;
+}
+
+.day-feriado[title*="Municipal"] {
+    background: linear-gradient(135deg, #99ff99 0%, #66cc66 100%) !important;
+    border: 2px solid #28a745 !important;
+}
+</style>
+
+
+
 <?php
-
-
 
 $mes_nome = date('F Y', strtotime($mes_atual . '-01'));
 $mes_nome = strtr($mes_nome, [
@@ -682,7 +771,7 @@ $nomes_feriados = get_nomes_feriados($this_year);
             <?= $mes_nome ?>
         </h3>
         <?php if($turno): ?>
-            <p class="mb-0 mt-2 opacity-75">Turno <?= strtoupper($turno) ?> selecionado</p>
+            <p class="mb-0 mt-2 opacity-75 h4">Turno <?= strtoupper($turno) ?> selecionado</p>
         <?php else: ?>
             <p class="mb-0 mt-2 opacity-75">Selecione um turno para ver os horários</p>
         <?php endif; ?>
@@ -717,6 +806,7 @@ $nomes_feriados = get_nomes_feriados($this_year);
                         $css_classes = "calendar-day text-center align-middle";
                         $is_feriado = false;
                         $feriado_nome = '';
+                        $feriado_tipo = '';
                         
                         if ($week_num == 1 && $i < $first_day) {
                             // Célula vazia antes do primeiro dia
@@ -728,7 +818,9 @@ $nomes_feriados = get_nomes_feriados($this_year);
                             // Verificar se é feriado
                             if (in_array($date_for_check, $feriados)) {
                                 $is_feriado = true;
-                                $feriado_nome = $nomes_feriados[$date_for_check] ?? 'Feriado';
+                                $feriado_info = $nomes_feriados[$date_for_check] ?? ['nome' => 'Feriado', 'tipo' => 'Desconhecido'];
+                                $feriado_nome = $feriado_info['nome'];
+                                $feriado_tipo = $feriado_info['tipo'];
                                 $css_classes .= " day-feriado";
                             }
                             
@@ -744,15 +836,28 @@ $nomes_feriados = get_nomes_feriados($this_year);
                                 $css_classes = 'calendar-day text-center align-middle day-current';
                             }
                             
-                            echo "<td class='{$css_classes}' title='" . ($is_feriado ? $feriado_nome : $day_status['status']) . "'>";
+                            $title = '';
+                            if ($is_feriado) {
+                                $title = $feriado_nome . ' (' . $feriado_tipo . ')';
+                            } else {
+                                $title = $day_status['status'];
+                            }
+                            
+                            echo "<td class='{$css_classes}' title='{$title}'>";
                             
                             // Número do dia
                             echo "<span class='day-number'>{$display_day}</span>";
                             
-                            // Ícone de feriado
+                            // Ícone e informações do feriado
                             if ($is_feriado) {
-                                echo '<div class="feriado-icon" title="' . $feriado_nome . '">';
+                                echo '<div class="feriado-info">';
+                                echo '<div class="feriado-icon" title="' . $feriado_nome . ' - ' . $feriado_tipo . '">';
                                 echo '<i class="fas fa-star"></i>';
+                                echo '</div>';
+                                // Mostrar nome abreviado do feriado em telas maiores
+                                echo '<div class="feriado-nome d-none d-md-block" style="font-size: 0.6rem; margin-top: 2px;">';
+                                echo substr($feriado_nome, 0, 12) . (strlen($feriado_nome) > 12 ? '...' : '');
+                                echo '</div>';
                                 echo '</div>';
                             }
                             
@@ -777,16 +882,60 @@ $nomes_feriados = get_nomes_feriados($this_year);
         </table>
     </div>
     
-    <!-- Legenda -->
+   <!-- Legenda melhorada -->
     <div class="text-center mt-2 pb-2">
         <small class="text-muted">
-            <i class="fas fa-star text-danger me-1"></i> Indica dias feriados
+            <i class="fas fa-star text-danger me-1"></i> Feriados
             <?php if($turno): ?>
-                &nbsp; • &nbsp; As cores mostram o turno para cada dia
+                &nbsp; • &nbsp; Cores mostram o tipo de turno
             <?php endif; ?>
         </small>
     </div>
 </div>
+    
+
+
+<!-- LISTA DE FERIADOS DO MÊS -->
+<?php
+$feriados_do_mes = array_filter($feriados, function($data) use ($mes_atual) {
+    return strpos($data, $mes_atual) === 0;
+});
+
+if (!empty($feriados_do_mes)): ?>
+<div class="card shadow-sm border-0 mx-auto mb-4" style="max-width: 600px;">
+    <div class="card-header bg-primary text-white text-center">
+        <h5 class="mb-0">
+            <i class="fas fa-gift me-2"></i>Feriados de <?= $mes_nome ?>
+        </h5>
+    </div>
+    <div class="card-body p-3">
+        <div class="row">
+            <?php foreach ($feriados_do_mes as $feriado): ?>
+                <?php 
+                $feriado_info = $nomes_feriados[$feriado] ?? ['nome' => 'Feriado', 'tipo' => 'Desconhecido'];
+                $dia_feriado = date('d', strtotime($feriado));
+                $tipo_cor = [
+                    'Nacional' => 'danger',
+                    'Religioso' => 'primary', 
+                    'Municipal' => 'success'
+                ];
+                ?>
+                <div class="col-md-6 mb-2">
+                    <div class="d-flex align-items-center p-2 border rounded">
+                        <span class="badge bg-<?= $tipo_cor[$feriado_info['tipo']] ?? 'secondary' ?> me-2">
+                            <?= $dia_feriado ?>
+                        </span>
+                        <div>
+                            <div class="fw-bold"><?= $feriado_info['nome'] ?></div>
+                            <small class="text-muted"><?= $feriado_info['tipo'] ?></small>
+                        </div>
+                    </div>
+                </div>
+            <?php endforeach; ?>
+        </div>
+    </div>
+</div>
+<?php endif; ?>
 
 <!-- CONTADOR DE VISITAS DISCRETO -->
 <div class="text-center mt-4 mb-3">

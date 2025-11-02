@@ -1,2726 +1,828 @@
-
 <?php
+// Verificar a sessão
+if(!isset($_SESSION['a'])){
+    exit();
+}
 
-    // verificar a sessão
-    if(!isset($_SESSION['a'])){
-        exit();
-    }
+// CONTADOR DE VISITAS SIMPLES
+$arquivo_contador = 'contador_visitas.txt';
+$contador = 1;
+
+if (file_exists($arquivo_contador)) {
+    $contador = (int)file_get_contents($arquivo_contador);
+    $contador++;
+}
+
+file_put_contents($arquivo_contador, $contador);
+$total_visitas = $contador;
 
 
-  
-    $erro = false;
-    $sucesso = true;
-    $mensagem = '';
 
+// Inicializar variáveis
+$erro = false;
+$sucesso = true;
+$mensagem = '';
+$data_inserida = date('Y-m-d');
+$turno = '';
 
+// Determinar mês atual para navegação
+$mes_atual = isset($_GET['mes']) ? $_GET['mes'] : date('Y-m');
+$data_inserida = $mes_atual . '-01'; // Usar primeiro dia do mês para navegação
 
-    $data_inserida = '';
-    $turno = '';
+// VERIFICAR COOKIE PRIMEIRO - ANTES de qualquer processamento
+if (isset($_COOKIE['selectedTurno']) && $_COOKIE['selectedTurno'] != '') {
+    $turno = $_COOKIE['selectedTurno'];
+}
 
+// Validação dos dados do formulário
+if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     if (isset($_POST['data']) && $_POST['data'] != '') {
-        $data_inserida =     $_POST['data'];
+        $data_inserida = $_POST['data'];
+        $mes_atual = substr($data_inserida, 0, 7); // YYYY-MM
     } else {
         $erro = true;
         $sucesso = false;
-        $mensagem = '<i class="fas fa-meh-rolling-eyes h1"></i></i><br><span class="h3"> Por favor, digite a data. 
-       </span>';
+        $mensagem = '<i class="fas fa-calendar-times fa-2x mb-3"></i><br><span class="h4">Por favor, selecione uma data.</span>';
     }
 
     if (isset($_POST['turnos']) && $_POST['turnos'] != '') {
-        $turno =     $_POST['turnos'];
+        $turno = $_POST['turnos'];
+        // ATUALIZAR COOKIE quando o formulário é submetido
+        setcookie('selectedTurno', $turno, time() + (365 * 24 * 60 * 60), "/");
     } else {
         $erro = true;
         $sucesso = false;
-        $mensagem = '<i class="fas fa-meh-rolling-eyes h1"></i> <br> <span class="h3"> Turno não selecionado. 
-      </span>';
+        $mensagem = '<i class="fas fa-clipboard-list fa-2x mb-3"></i><br><span class="h4">Turno não selecionado.</span>';
     }
-
-
-    if ($_SERVER['REQUEST_METHOD']=='POST') {
-
-      $dia_1 = 1 * 86400;
-      $dia_2 = 2 * 86400;
-      $dia_3 = 3 * 86400;
-      $dia_4 = 4 * 86400;
-      $dia_5 = 5 * 86400;
-
-  $total_3_turnos = 2073600;
- 
-   $b_inicio   = 1593907200;
-   $a_inicio   = 1595462400;
-   $c_inicio   = 1594425600;
-   $d_inicio   = 1594944000;
-
-   $timestamp = strtotime($data_inserida);
-
-
-$inicio_folga_tarde_b = $b_inicio + 518400;
-$inicio_turno_manha_b = $b_inicio + 691200;
-$inicio_folga_manha_b = $b_inicio + 1209600;
-$inicio_turno_noite_b = $b_inicio + 1382400;
-$inicio_folga_noite_b = $b_inicio + 1900800 ;
-
-$inicio_folga_tarde_c = $c_inicio + 518400;
-$inicio_turno_manha_c = $c_inicio + 691200;
-$inicio_folga_manha_c = $c_inicio + 1209600;
-$inicio_turno_noite_c = $c_inicio + 1382400;
-$inicio_folga_noite_c = $c_inicio + 1900800;
-
-$inicio_folga_tarde_d = $d_inicio + 518400;
-$inicio_turno_manha_d = $d_inicio + 691200;
-$inicio_folga_manha_d = $d_inicio + 1209600;
-$inicio_turno_noite_d = $d_inicio + 1382400;
-$inicio_folga_noite_d = $d_inicio + 1900800;
-
-$inicio_folga_tarde_a = $a_inicio + 518400;
-$inicio_turno_manha_a = $a_inicio + 691200;
-$inicio_folga_manha_a = $a_inicio + 1209600;
-$inicio_turno_noite_a = $a_inicio + 1382400;
-$inicio_folga_noite_a = $a_inicio + 1900800;
-
-$folga = 0;
-$trabalho = 0;
-
-for ($i=0; $i < 200; $i++) { 
-
-      //   ================================================= b       ===================================================================================
-
-
-      if ($timestamp >= $b_inicio && $timestamp < $inicio_folga_tarde_b  && $turno == 'b' ) {
-
-              if($timestamp >= $b_inicio && $timestamp < $b_inicio + $dia_1 ){
-                $dia = 1;
-                $trabalho = 1;
-               
-              }
-
-              if($timestamp >= $b_inicio + $dia_1 && $timestamp < $b_inicio + $dia_2 ){
-                $dia = 2;
-                $trabalho = 2;
-               
-              }
-
-              if($timestamp >= $b_inicio  + $dia_2 && $timestamp < $b_inicio + $dia_3 ){
-                $dia = 3;
-                $trabalho = 3;
-              
-              }
-
-              if($timestamp >= $b_inicio  + $dia_3 && $timestamp < $b_inicio + $dia_4 ){
-                $dia = 4;
-                $trabalho = 4;
-              
-              }
-
-              if($timestamp >= $b_inicio  + $dia_4 && $timestamp < $b_inicio + $dia_5 ){
-                $dia = 5;
-                $trabalho = 5;
-               
-              }
-
-              if($timestamp >= $b_inicio + $dia_5 && $timestamp < $inicio_folga_tarde_b){
-                $dia = 6;
-                $trabalho = 6;
-               
-              }
-
-
-         
-        $rotacao = ' Tarde';
-      
-      }
-
-      if ($timestamp >= $inicio_folga_tarde_b   && $timestamp < $inicio_turno_manha_b  && $turno == 'b' ) {
-
-
-        if($timestamp >= $inicio_folga_tarde_b && $timestamp < $inicio_folga_tarde_b + $dia_1 ){
-          $dia = 1;
-         
-          $folga = 1;
-        }
-
-        if($timestamp >= $inicio_folga_tarde_b + $dia_1 && $timestamp < $inicio_folga_tarde_b + $dia_2 ){
-          $dia = 2;
-          $folga = 2;
-        }
-         
-        $rotacao = ' Folga depois de fazer Tarde';
-       
-      }
-
-      if ($timestamp >= $inicio_turno_manha_b  && $timestamp < $inicio_folga_manha_b && $turno == 'b' ) {
-
-
-        if($timestamp >= $inicio_turno_manha_b && $timestamp < $inicio_turno_manha_b + $dia_1 ){
-          $dia = 1;
-          $trabalho = 1;
-         
-        }
-
-        if($timestamp >= $inicio_turno_manha_b + $dia_1 && $timestamp < $inicio_turno_manha_b + $dia_2 ){
-          $dia = 2;
-          $trabalho = 2;
-         
-        }
-
-        if($timestamp >= $inicio_turno_manha_b  + $dia_2 && $timestamp < $inicio_turno_manha_b + $dia_3 ){
-          $dia = 3;
-          $trabalho = 3;
-        
-        }
-
-        if($timestamp >= $inicio_turno_manha_b  + $dia_3 && $timestamp < $inicio_turno_manha_b + $dia_4 ){
-          $dia = 4;
-          $trabalho = 4;
-       
-        }
-
-        if($timestamp >= $inicio_turno_manha_b  + $dia_4 && $timestamp < $inicio_turno_manha_b + $dia_5 ){
-          $dia = 5;
-          $trabalho = 5;
-        
-        }
-
-        if($timestamp >= $inicio_turno_manha_b + $dia_5 && $timestamp < $inicio_folga_manha_b ){
-          $dia = 6;
-          $trabalho = 6;
-         
-        }
-         
-        $rotacao = ' Manhã';
-      }
-
-      if ($timestamp >= $inicio_folga_manha_b  && $timestamp < $inicio_turno_noite_b && $turno == 'b' ) {
-
-        if($timestamp >= $inicio_folga_manha_b && $timestamp < $inicio_folga_manha_b + $dia_1 ){
-          $dia = 1;
-          $folga = 1;
-        }
-
-        if($timestamp >= $inicio_folga_manha_b + $dia_1 && $timestamp < $inicio_folga_manha_b + $dia_2 ){
-          $dia = 2;
-          $folga = 2;
-        }
-         
-        $rotacao = ' Folga depois de fazer Manhã';
-      }
-
-      if ($timestamp >= $inicio_turno_noite_b  && $timestamp < $inicio_folga_noite_b  && $turno == 'b' ) {
-
-
-        if($timestamp >= $inicio_turno_noite_b && $timestamp < $inicio_turno_noite_b + $dia_1 ){
-          $dia = 1;
-          $trabalho = 1;
-         
-        }
-
-        if($timestamp >= $inicio_turno_noite_b + $dia_1 && $timestamp < $inicio_turno_noite_b + $dia_2 ){
-          $dia = 2;
-          $trabalho = 2;
-         
-        }
-
-        if($timestamp >= $inicio_turno_noite_b  + $dia_2 && $timestamp < $inicio_turno_noite_b + $dia_3 ){
-          $dia = 3;
-          $trabalho = 3;
-         
-        }
-
-        if($timestamp >= $inicio_turno_noite_b  + $dia_3 && $timestamp < $inicio_turno_noite_b + $dia_4 ){
-          $dia = 4;
-          $trabalho = 4;
-         
-        }
-
-        if($timestamp >= $inicio_turno_noite_b  + $dia_4 && $timestamp < $inicio_turno_noite_b + $dia_5 ){
-          $dia = 5;
-          $trabalho = 5;
-         
-        }
-
-        if($timestamp >= $inicio_turno_noite_b + $dia_5 && $timestamp < $inicio_folga_noite_b ){
-          $dia = 6;
-          $trabalho = 6;
-          
-        }
-         
-        $rotacao = ' Noite';
-      }
-
-      if ($timestamp >= $inicio_folga_noite_b  && $timestamp <  $inicio_folga_noite_b + 172800 && $turno == 'b' ) {
-
-        if($timestamp >= $inicio_folga_noite_b && $timestamp < $inicio_folga_noite_b + $dia_1 ){
-          $dia = 1;
-          $folga = 1;
-        }
-
-        if($timestamp >= $inicio_folga_noite_b + $dia_1 && $timestamp < $inicio_folga_noite_b + $dia_2 ){
-          $dia = 2;
-          $folga = 2;
-         
-        }
-         
-        $rotacao = ' Folga depois de fazer Noite';
-      }
-
-     //   ================================================= C       ===================================================================================
-
-
-     if ($timestamp >= $c_inicio && $timestamp < $inicio_folga_tarde_c && $turno == 'c' ) {
-
-      if($timestamp >= $c_inicio && $timestamp < $c_inicio + $dia_1 ){
-        $dia = 1;
-        $trabalho = 1;
-      }
-
-      if($timestamp >= $c_inicio + $dia_1 && $timestamp < $c_inicio + $dia_2 ){
-        $dia = 2;
-        $trabalho = 2;
-      }
-
-      if($timestamp >= $c_inicio  + $dia_2 && $timestamp < $c_inicio + $dia_3 ){
-        $dia = 3;
-        $trabalho = 3;
-      }
-
-      if($timestamp >= $c_inicio  + $dia_3 && $timestamp < $c_inicio + $dia_4 ){
-        $dia = 4;
-        $trabalho = 4;
-      }
-
-      if($timestamp >= $c_inicio  + $dia_4 && $timestamp < $c_inicio + $dia_5 ){
-        $dia = 5;
-        $trabalho = 5;
-      }
-
-      if($timestamp >= $c_inicio + $dia_5 && $timestamp < $inicio_folga_tarde_c){
-        $dia = 6;
-        $trabalho = 6;
-      }
-         
-      $rotacao = ' Tarde';
-    }
-
-    if ($timestamp >= $inicio_folga_tarde_c   && $timestamp < $inicio_turno_manha_c  && $turno == 'c' ) {
-
-      if($timestamp >= $inicio_folga_tarde_c && $timestamp < $inicio_folga_tarde_c + $dia_1 ){
-        $dia = 1;
-        $folga = 1;
-      }
-
-      if($timestamp >= $inicio_folga_tarde_c + $dia_1 && $timestamp < $inicio_folga_tarde_c + $dia_2 ){
-        $dia = 2;
-        $folga = 2;
-      }
-       
-      $rotacao = ' Folga depois de fazer Tarde';
-    }
-
-    if ($timestamp >= $inicio_turno_manha_c  && $timestamp < $inicio_folga_manha_c && $turno == 'c' ) {
-
-
-
-        if($timestamp >= $inicio_turno_manha_c && $timestamp < $inicio_turno_manha_c + $dia_1 ){
-          $dia = 1;
-          $trabalho = 1;
-        }
-
-        if($timestamp >= $inicio_turno_manha_c + $dia_1 && $timestamp < $inicio_turno_manha_c + $dia_2 ){
-          $dia = 2;
-          $trabalho = 2;
-        }
-
-        if($timestamp >= $inicio_turno_manha_c  + $dia_2 && $timestamp < $inicio_turno_manha_c + $dia_3 ){
-          $dia = 3;
-          $trabalho = 3; 
-        }
-
-        if($timestamp >= $inicio_turno_manha_c  + $dia_3 && $timestamp < $inicio_turno_manha_c + $dia_4 ){
-          $dia = 4;
-          $trabalho = 4;
-        }
-
-        if($timestamp >= $inicio_turno_manha_c  + $dia_4 && $timestamp < $inicio_turno_manha_c + $dia_5 ){
-          $dia = 5;
-          $trabalho = 5;
-        }
-
-        if($timestamp >= $inicio_turno_manha_c + $dia_5 && $timestamp < $inicio_folga_manha_c){
-          $dia = 6;
-          $trabalho = 6;
-        }
-       
-
-      $rotacao = ' Manhã';
-    }
-
-    if ($timestamp >= $inicio_folga_manha_c  && $timestamp < $inicio_turno_noite_c && $turno == 'c' ) {
-
-
-      if($timestamp >= $inicio_folga_manha_c && $timestamp < $inicio_folga_manha_c + $dia_1 ){
-        $dia = 1;
-        $folga = 1;
-      }
-
-      if($timestamp >= $inicio_folga_manha_c + $dia_1 && $timestamp < $inicio_folga_manha_c + $dia_2 ){
-        $dia = 2;
-        $folga = 2;
-      }
-       
-      $rotacao = ' Folga depois de fazer Manhã';
-    }
-
-    if ($timestamp >= $inicio_turno_noite_c  && $timestamp < $inicio_folga_noite_c  && $turno == 'c' ) {
-
-
-      if($timestamp >= $inicio_turno_noite_c && $timestamp < $inicio_turno_noite_c + $dia_1 ){
-        $dia = 1;
-        $trabalho = 1;
-      }
-
-      if($timestamp >= $inicio_turno_noite_c + $dia_1 && $timestamp < $inicio_turno_noite_c + $dia_2 ){
-        $dia = 2;
-        $trabalho = 2;
-      }
-
-      if($timestamp >= $inicio_turno_noite_c  + $dia_2 && $timestamp < $inicio_turno_noite_c + $dia_3 ){
-        $dia = 3;
-        $trabalho = 3;
-      }
-
-      if($timestamp >= $inicio_turno_noite_c  + $dia_3 && $timestamp < $inicio_turno_noite_c + $dia_4 ){
-        $dia = 4;
-        $trabalho = 4;
-      }
-
-      if($timestamp >= $inicio_turno_noite_c  + $dia_4 && $timestamp < $inicio_turno_noite_c + $dia_5 ){
-        $dia = 5;
-        $trabalho = 5;
-      }
-
-      if($timestamp >= $inicio_turno_noite_c + $dia_5 && $timestamp < $inicio_folga_noite_c ){
-        $dia = 6;
-        $trabalho = 6;
-      }
-
-
-       
-      $rotacao = ' Noite';
-    }
-
-    if ($timestamp >= $inicio_folga_noite_c  && $timestamp <  $inicio_folga_noite_c + 172800 && $turno == 'c' ) {
-
-
-      if($timestamp >= $inicio_folga_noite_c && $timestamp < $inicio_folga_noite_c + $dia_1 ){
-        $dia = 1;
-        $folga = 1;
-      }
-
-      if($timestamp >= $inicio_folga_noite_c + $dia_1 && $timestamp < $inicio_folga_noite_c + $dia_2 ){
-        $dia = 2;
-        $folga = 2;
-      }
-       
-      $rotacao = ' Folga depois de fazer Noite';
-    }
-
-
-         //   ================================================= d       ===================================================================================
-
-
-         if ($timestamp >= $d_inicio && $timestamp < $inicio_folga_tarde_d && $turno == 'd' ) {
-
-          if($timestamp >= $d_inicio && $timestamp < $d_inicio + $dia_1 ){
-            $dia = 1;
-            $trabalho = 1;
-          }
-
-          if($timestamp >= $d_inicio + $dia_1 && $timestamp < $d_inicio + $dia_2 ){
-            $dia = 2;
-            $trabalho = 2;
-          }
-
-          if($timestamp >= $d_inicio  + $dia_2 && $timestamp < $d_inicio + $dia_3 ){
-            $dia = 3;
-            $trabalho = 3;
-          }
-
-          if($timestamp >= $d_inicio  + $dia_3 && $timestamp < $d_inicio + $dia_4 ){
-            $dia = 4;
-            $trabalho = 4;
-          }
-
-          if($timestamp >= $d_inicio  + $dia_4 && $timestamp < $d_inicio + $dia_5 ){
-            $dia = 5;
-            $trabalho = 5;
-          }
-
-          if($timestamp >= $d_inicio + $dia_5 && $timestamp < $inicio_folga_tarde_d){
-            $dia = 6;
-            $trabalho = 6;
-          }
-         
-          $rotacao = ' Tarde';
-        }
-    
-        if ($timestamp >= $inicio_folga_tarde_d   && $timestamp < $inicio_turno_manha_d  && $turno == 'd' ) {
-
-          if($timestamp >= $inicio_folga_tarde_d && $timestamp < $inicio_folga_tarde_d + $dia_1 ){
-            $dia = 1;
-            $folga = 1;
-          }
-  
-          if($timestamp >= $inicio_folga_tarde_d + $dia_1 && $timestamp < $inicio_folga_tarde_d + $dia_2 ){
-            $dia = 2;
-            $folga = 2;
-          }
-           
-          $rotacao = ' Folga depois de fazer Tarde';
-        }
-    
-        if ($timestamp >= $inicio_turno_manha_d  && $timestamp < $inicio_folga_manha_d && $turno == 'd' ) {
-
-          
-        if($timestamp >= $inicio_turno_manha_d && $timestamp < $inicio_turno_manha_d + $dia_1 ){
-          $dia = 1;
-          $trabalho = 1;
-        }
-
-        if($timestamp >= $inicio_turno_manha_d + $dia_1 && $timestamp < $inicio_turno_manha_d + $dia_2 ){
-          $dia = 2;
-          $trabalho = 2;
-        }
-
-        if($timestamp >= $inicio_turno_manha_d  + $dia_2 && $timestamp < $inicio_turno_manha_d + $dia_3 ){
-          $dia = 3;
-          $trabalho = 3;
-        }
-
-        if($timestamp >= $inicio_turno_manha_d  + $dia_3 && $timestamp < $inicio_turno_manha_d + $dia_4 ){
-          $dia = 4;
-          $trabalho = 4;
-        }
-
-        if($timestamp >= $inicio_turno_manha_d  + $dia_4 && $timestamp < $inicio_turno_manha_d + $dia_5 ){
-          $dia = 5;
-          $trabalho = 5;
-        }
-
-        if($timestamp >= $inicio_turno_manha_d + $dia_5 && $timestamp < $inicio_folga_manha_d){
-          $dia = 6;
-          $trabalho = 6;
-        }
-
-           
-          $rotacao = ' Manhã';
-        }
-    
-        if ($timestamp >= $inicio_folga_manha_d  && $timestamp < $inicio_turno_noite_d && $turno == 'd' ) {
-
-          if($timestamp >= $inicio_folga_manha_d && $timestamp < $inicio_folga_manha_d + $dia_1 ){
-            $dia = 1;
-            $folga = 1;
-          }
-  
-          if($timestamp >= $inicio_folga_manha_d + $dia_1 && $timestamp < $inicio_folga_manha_d + $dia_2 ){
-            $dia = 2;
-            $folga = 2;
-          }
-
-           
-          $rotacao = ' Folga depois de fazer Manhã';
-        }
-    
-        if ($timestamp >= $inicio_turno_noite_d  && $timestamp < $inicio_folga_noite_d  && $turno == 'd' ) {
-
-
-          if($timestamp >= $inicio_turno_noite_d && $timestamp < $inicio_turno_noite_d + $dia_1 ){
-            $dia = 1;
-            $trabalho = 1;
-          }
-    
-          if($timestamp >= $inicio_turno_noite_d + $dia_1 && $timestamp < $inicio_turno_noite_d + $dia_2 ){
-            $dia = 2;
-            $trabalho = 2;
-          }
-    
-          if($timestamp >= $inicio_turno_noite_d  + $dia_2 && $timestamp < $inicio_turno_noite_d + $dia_3 ){
-            $dia = 3;
-            $trabalho = 3;
-          }
-    
-          if($timestamp >= $inicio_turno_noite_d  + $dia_3 && $timestamp < $inicio_turno_noite_d + $dia_4 ){
-            $dia = 4;
-            $trabalho = 4;
-          }
-    
-          if($timestamp >= $inicio_turno_noite_d  + $dia_4 && $timestamp < $inicio_turno_noite_d + $dia_5 ){
-            $dia = 5;
-            $trabalho = 5;
-          }
-    
-          if($timestamp >= $inicio_turno_noite_d + $dia_5 && $timestamp < $inicio_folga_noite_d ){
-            $dia = 6;
-            $trabalho = 6;
-          }
-
-
-           
-          $rotacao = ' Noite';
-        }
-    
-        if ($timestamp >= $inicio_folga_noite_d  && $timestamp <  $inicio_folga_noite_d + 172800 && $turno == 'd' ) {
-
-
-
-          if($timestamp >= $inicio_folga_noite_d && $timestamp < $inicio_folga_noite_d + $dia_1 ){
-            $dia = 1;
-            $folga = 1;
-          }
-  
-          if($timestamp >= $inicio_folga_noite_d + $dia_1 && $timestamp < $inicio_folga_noite_d + $dia_2 ){
-            $dia = 2;
-            $folga = 2;
-          }
-           
-          $rotacao = ' Folga depois de fazer Noite';
-        }
-
-
-            //   =================================================  a      ===================================================================================
-
-
-            if ($timestamp >= $a_inicio && $timestamp < $inicio_folga_tarde_a && $turno == 'a' ) {
-
-
-              if($timestamp >= $a_inicio && $timestamp < $a_inicio + $dia_1 ){
-                $dia = 1;
-                $trabalho = 1;
-              }
-
-              if($timestamp >= $a_inicio + $dia_1 && $timestamp < $a_inicio + $dia_2 ){
-                $dia = 2;
-                $trabalho = 2;
-              }
-
-              if($timestamp >= $a_inicio  + $dia_2 && $timestamp < $a_inicio + $dia_3 ){
-                $dia = 3;
-                $trabalho = 3;
-              }
-
-              if($timestamp >= $a_inicio  + $dia_3 && $timestamp < $a_inicio + $dia_4 ){
-                $dia = 4;
-                $trabalho = 4;
-              }
-
-              if($timestamp >= $a_inicio  + $dia_4 && $timestamp < $a_inicio + $dia_5 ){
-                $dia = 5;
-                $trabalho = 5;
-              }
-
-              if($timestamp >= $a_inicio + $dia_5 && $timestamp < $inicio_folga_tarde_a){
-                $dia = 6;
-                $trabalho = 6;
-              }
-         
-              $rotacao = ' Tarde';
-            }
-        
-            if ($timestamp >= $inicio_folga_tarde_a   && $timestamp < $inicio_turno_manha_a  && $turno == 'a' ) {
-
-              if($timestamp >= $inicio_folga_tarde_a && $timestamp < $inicio_folga_tarde_a + $dia_1 ){
-                $dia = 1;
-                $folga = 1;
-              }
-      
-              if($timestamp >= $inicio_folga_tarde_a + $dia_1 && $timestamp < $inicio_folga_tarde_a + $dia_2 ){
-                $dia = 2;
-                $folga = 2;
-              }
-               
-              $rotacao = ' Folga depois de fazer Tarde';
-           
-            }
-        
-            if ($timestamp >= $inicio_turno_manha_a  && $timestamp < $inicio_folga_manha_a && $turno == 'a' ) {
-
-
-              if($timestamp >= $inicio_turno_manha_a && $timestamp < $inicio_turno_manha_a + $dia_1 ){
-                $dia = 1;
-                $trabalho = 1;
-              }
-      
-              if($timestamp >= $inicio_turno_manha_a + $dia_1 && $timestamp < $inicio_turno_manha_a + $dia_2 ){
-                $dia = 2;
-                $trabalho = 2;
-              }
-      
-              if($timestamp >= $inicio_turno_manha_a  + $dia_2 && $timestamp < $inicio_turno_manha_a + $dia_3 ){
-                $dia = 3;
-                $trabalho = 3;
-              }
-      
-              if($timestamp >= $inicio_turno_manha_a  + $dia_3 && $timestamp < $inicio_turno_manha_a + $dia_4 ){
-                $dia = 4;
-                $trabalho = 4;
-              }
-      
-              if($timestamp >= $inicio_turno_manha_a  + $dia_4 && $timestamp < $inicio_turno_manha_a + $dia_5 ){
-                $dia = 5;
-                $trabalho = 5;
-              }
-      
-              if($timestamp >= $inicio_turno_manha_a + $dia_5 && $timestamp < $inicio_folga_manha_a){
-                $dia = 6;
-                $trabalho = 6;
-              }
-               
-              $rotacao = ' Manhã';
-            }
-        
-            if ($timestamp >= $inicio_folga_manha_a  && $timestamp < $inicio_turno_noite_a && $turno == 'a' ) {
-
-
-              if($timestamp >= $inicio_folga_manha_a && $timestamp < $inicio_folga_manha_a + $dia_1 ){
-                $dia = 1;
-                $folga = 1;
-              }
-      
-              if($timestamp >= $inicio_folga_manha_a + $dia_1 && $timestamp < $inicio_folga_manha_a + $dia_2 ){
-                $dia = 2;
-                $folga = 2;
-              }
-               
-              $rotacao = ' Folga depois de fazer Manhã';
-            
-            }
-        
-            if ($timestamp >= $inicio_turno_noite_a  && $timestamp < $inicio_folga_noite_a  && $turno == 'a' ) {
-
-
-
-              if($timestamp >= $inicio_turno_noite_a && $timestamp < $inicio_turno_noite_a + $dia_1 ){
-                $dia = 1;
-                $trabalho = 1;
-              }
-        
-              if($timestamp >= $inicio_turno_noite_a + $dia_1 && $timestamp < $inicio_turno_noite_a + $dia_2 ){
-                $dia = 2;
-                $trabalho = 2;
-              }
-        
-              if($timestamp >= $inicio_turno_noite_a  + $dia_2 && $timestamp < $inicio_turno_noite_a + $dia_3 ){
-                $dia = 3;
-                $trabalho = 3;
-              }
-        
-              if($timestamp >= $inicio_turno_noite_a  + $dia_3 && $timestamp < $inicio_turno_noite_a + $dia_4 ){
-                $dia = 4;
-                $trabalho = 4;
-              }
-        
-              if($timestamp >= $inicio_turno_noite_a  + $dia_4 && $timestamp < $inicio_turno_noite_a + $dia_5 ){
-                $dia = 5;
-                $trabalho = 5;
-              }
-        
-              if($timestamp >= $inicio_turno_noite_a + $dia_5 && $timestamp < $inicio_folga_noite_a ){
-                $dia = 6;
-                $trabalho = 6;
-              }
-
-
-               
-              $rotacao = ' Noite';
-            }
-        
-            if ($timestamp >= $inicio_folga_noite_a  && $timestamp < $inicio_folga_noite_a + 172800 && $turno == 'a' ) {
-
-
-              if($timestamp >= $inicio_folga_noite_a && $timestamp < $inicio_folga_noite_a + $dia_1 ){
-                $dia = 1;
-                $folga = 1;
-              }
-      
-              if($timestamp >= $inicio_folga_noite_a + $dia_1 && $timestamp < $inicio_folga_noite_a + $dia_2 ){
-                $dia = 2;
-                $folga = 2;
-              }
-               
-              $rotacao = ' Folga depois de fazer Noite';
-            
-            }
-    
-
-    $b_inicio += $total_3_turnos;
-    $a_inicio += $total_3_turnos;
-    $c_inicio += $total_3_turnos;
-    $d_inicio += $total_3_turnos;
-
-
-$inicio_folga_tarde_b += $total_3_turnos;
-$inicio_turno_manha_b += $total_3_turnos;
-$inicio_folga_manha_b += $total_3_turnos;
-$inicio_turno_noite_b += $total_3_turnos;
-$inicio_folga_noite_b += $total_3_turnos;
-
-$inicio_folga_tarde_c += $total_3_turnos;
-$inicio_turno_manha_c += $total_3_turnos;
-$inicio_folga_manha_c += $total_3_turnos;
-$inicio_turno_noite_c += $total_3_turnos;
-$inicio_folga_noite_c += $total_3_turnos;
-
-$inicio_folga_tarde_d += $total_3_turnos;
-$inicio_turno_manha_d += $total_3_turnos;
-$inicio_folga_manha_d += $total_3_turnos;
-$inicio_turno_noite_d += $total_3_turnos;
-$inicio_folga_noite_d += $total_3_turnos;
-
-$inicio_folga_tarde_a += $total_3_turnos;
-$inicio_turno_manha_a += $total_3_turnos;
-$inicio_folga_manha_a += $total_3_turnos;
-$inicio_turno_noite_a += $total_3_turnos;
-$inicio_folga_noite_a += $total_3_turnos;
-
-
 }
 
-if($erro == true && $sucesso == false){
-    
-  echo '<div class="alert alert-danger container text-center sombra">'.$mensagem.'</div>  ';
+// Navegação entre meses - MANTER O TURNO NA URL
+$mes_anterior = date('Y-m', strtotime($mes_atual . '-01 -1 month'));
+$mes_seguinte = date('Y-m', strtotime($mes_atual . '-01 +1 month'));
 
-
- }else{
-     echo '<div class="container alert alert-success text-center sombra">';
-
-     if ($rotacao == ' Manhã') {
-         echo '<i class="fas fa-sad-cry h1"></i>';
-     }
-     if ($rotacao == ' Noite') {
-      echo '<i class="fas fa-grimace h1"></i>';
-  }
-  if ($rotacao == ' Tarde') {
-    echo '<i class="fas fa-angry h1"></i>';
- }
- if ($rotacao == ' Folga depois de fazer Manhã'  ||
-     $rotacao == ' Folga depois de fazer Tarde'  ||
-     $rotacao == ' Folga depois de fazer Noite'  
- ) {
-  echo '<i class="fas fa-grin-stars h1"></i>';
+// Adicionar o turno aos links de navegação se estiver disponível
+$url_anterior = "?a=calendario&mes=" . $mes_anterior;
+$url_seguinte = "?a=calendario&mes=" . $mes_seguinte;
+if ($turno) {
+    $url_anterior .= "&turno=" . $turno;
+    $url_seguinte .= "&turno=" . $turno;
 }
 
+// LÓGICA SIMPLIFICADA PARA CÁLCULO DE TURNOS
 
+// Constantes
+define('SEGUNDOS_POR_DIA', 86400);
+define('CICLO_COMPLETO', 2073600); // 24 dias
 
-echo '
-<p class=" h3 text-primary"> '. $data_inserida .' &nbsp Turno: <span class="text-warning h2">'. strtoupper($turno ) .' </span> </p>
- &nbsp <span class="h4"> Neste dia está no ' .$dia . 'º dia de  '. $rotacao . '<br>
-</span><br>
+// Datas de início dos turnos
+$inicios_turnos = [
+    'b' => 1593907200, // 2020-07-05
+    'a' => 1595462400, // 2020-07-23
+    'c' => 1594425600, // 2020-07-11
+    'd' => 1594944000  // 2020-07-17
+];
 
- <a href="?a=inicio"
- class="text-danger h3  ">
- <i class="fas fa-undo-alt h2"></i> &nbsp Voltar
-</a>
-</div>
-' ;
+// Estrutura do ciclo de 24 dias
+$estrutura_ciclo = [
+    'tarde' => ['dias' => 6, 'duracao' => 6 * SEGUNDOS_POR_DIA],
+    'folga_tarde' => ['dias' => 2, 'duracao' => 2 * SEGUNDOS_POR_DIA],
+    'manha' => ['dias' => 6, 'duracao' => 6 * SEGUNDOS_POR_DIA],
+    'folga_manha' => ['dias' => 2, 'duracao' => 2 * SEGUNDOS_POR_DIA],
+    'noite' => ['dias' => 6, 'duracao' => 6 * SEGUNDOS_POR_DIA],
+    'folga_noite' => ['dias' => 4, 'duracao' => 4 * SEGUNDOS_POR_DIA]
+];
 
+// Função para obter feriados de Portugal incluindo Esposende
+function get_feriados_portugal($year) {
+    $feriados = array();
+    
+    // Feriados fixos nacionais
+    $feriados[] = $year . '-01-01';   // Ano Novo
+    $feriados[] = $year . '-04-25';   // Dia da Liberdade
+    $feriados[] = $year . '-05-01';   // Dia do Trabalhador
+    $feriados[] = $year . '-06-10';   // Dia de Portugal
+    $feriados[] = $year . '-08-15';   // Assunção de Nossa Senhora
+    $feriados[] = $year . '-10-05';   // Implantação da República
+    $feriados[] = $year . '-11-01';   // Todos os Santos
+    $feriados[] = $year . '-12-01';   // Restauração da Independência
+    $feriados[] = $year . '-12-08';   // Imaculada Conceição
+    $feriados[] = $year . '-12-25';   // Natal
+    
+    // Feriado Municipal de Esposende - 19 de Agosto
+    $feriados[] = $year . '-08-19';   // Feriado Municipal de Esposende
+    
+    // Feriados móveis (Páscoa e relacionados)
+    $easter = easter_date($year);
+    $feriados[] = date('Y-m-d', $easter - (1 * 24 * 60 * 60)); // Sexta-feira Santa
+    $feriados[] = date('Y-m-d', $easter + (1 * 24 * 60 * 60));                      // Páscoa
+    $feriados[] = date('Y-m-d', $easter + (61 * 24 * 60 * 60)); // Corpo de Deus
+    $feriados[] = date('Y-m-d', $easter - (46 * 24 * 60 * 60)); // Carnaval
+    
+    return $feriados;
+}
+
+// Função para obter nomes dos feriados
+function get_nomes_feriados($year) {
+    $nomes = array(
+        $year . '-01-01' => 'Ano Novo',
+        $year . '-04-25' => 'Dia da Liberdade',
+        $year . '-05-01' => 'Dia do Trabalhador',
+        $year . '-06-10' => 'Dia de Portugal',
+        $year . '-08-15' => 'Assunção de Nossa Senhora',
+        $year . '-08-19' => 'Feriado Municipal - Esposende',
+        $year . '-10-05' => 'Implantação da República',
+        $year . '-11-01' => 'Todos os Santos',
+        $year . '-12-01' => 'Restauração da Independência',
+        $year . '-12-08' => 'Imaculada Conceição',
+        $year . '-12-25' => 'Natal'
+    );
+    
+    // Adicionar nomes para feriados móveis
+    $easter = easter_date($year);
+    $nomes[date('Y-m-d', $easter - (1 * 24 * 60 * 60))] = 'Sexta-feira Santa';
+    $nomes[date('Y-m-d', $easter + (1 * 24 * 60 * 60))]  = 'Páscoa';
+    $nomes[date('Y-m-d', $easter + (61 * 24 * 60 * 60))] = 'Corpo de Deus';
+    $nomes[date('Y-m-d', $easter - (46 * 24 * 60 * 60))] = 'Carnaval';
+    
+    return $nomes;
+}
+
+// Função simplificada para calcular o turno
+function calcular_turno_simplificado($timestamp, $turno_selecionado, $inicios_turnos, $estrutura_ciclo) {
+    if (!$turno_selecionado) return null;
+    
+    $inicio_turno = $inicios_turnos[$turno_selecionado];
+    
+    // Encontrar em qual ciclo estamos
+    $diferenca = $timestamp - $inicio_turno;
+    $ciclos_completos = floor($diferenca / CICLO_COMPLETO);
+    $tempo_no_ciclo_atual = $diferenca - ($ciclos_completos * CICLO_COMPLETO);
+    
+    // Determinar a fase atual no ciclo
+    $tempo_acumulado = 0;
+    
+    foreach ($estrutura_ciclo as $fase => $dados) {
+        $inicio_fase = $tempo_acumulado;
+        $fim_fase = $tempo_acumulado + $dados['duracao'];
+        
+        if ($tempo_no_ciclo_atual >= $inicio_fase && $tempo_no_ciclo_atual < $fim_fase) {
+            $dias_na_fase = floor(($tempo_no_ciclo_atual - $inicio_fase) / SEGUNDOS_POR_DIA) + 1;
+            
+            // Mapear fases para nomes amigáveis
+            $nomes_fases = [
+                'tarde' => ['rotacao' => 'Tarde', 'tipo' => 'trabalho'],
+                'manha' => ['rotacao' => 'Manhã', 'tipo' => 'trabalho'],
+                'noite' => ['rotacao' => 'Noite', 'tipo' => 'trabalho'],
+                'folga_tarde' => ['rotacao' => 'Folga depois de fazer Tarde', 'tipo' => 'folga'],
+                'folga_manha' => ['rotacao' => 'Folga depois de fazer Manhã', 'tipo' => 'folga'],
+                'folga_noite' => ['rotacao' => 'Folga depois de fazer Noite', 'tipo' => 'folga']
+            ];
+            
+            return [
+                'dia' => $dias_na_fase,
+                'rotacao' => $nomes_fases[$fase]['rotacao'],
+                'tipo' => $nomes_fases[$fase]['tipo'],
+                'total_dias_fase' => $dados['dias']
+            ];
+        }
+        
+        $tempo_acumulado = $fim_fase;
+    }
+    
+    return null;
+}
+
+// Função para obter status do dia (para calendário)
+function get_day_status_simplificado($date_to_check, $turno_selecionado, $inicios_turnos, $estrutura_ciclo) {
+    if (!$turno_selecionado) return ['status' => '', 'class' => ''];
+    
+    $timestamp = strtotime($date_to_check);
+    $resultado = calcular_turno_simplificado($timestamp, $turno_selecionado, $inicios_turnos, $estrutura_ciclo);
+    
+    if ($resultado) {
+        $classes = [
+            'Tarde' => 'day-tarde',
+            'Manhã' => 'day-manha',
+            'Noite' => 'day-noite',
+            'Folga depois de fazer Tarde' => 'day-folga',
+            'Folga depois de fazer Manhã' => 'day-folga',
+            'Folga depois de fazer Noite' => 'day-folga'
+        ];
+        
+        return [
+            'status' => $resultado['rotacao'],
+            'class' => $classes[$resultado['rotacao']] ?? ''
+        ];
+    }
+    
+    return ['status' => '', 'class' => ''];
+}
+
+// Processar cálculo quando houver submissão
+if ($_SERVER['REQUEST_METHOD'] == 'POST' && !$erro) {
+    $timestamp = strtotime($data_inserida);
+    $resultado = calcular_turno_simplificado($timestamp, $turno, $inicios_turnos, $estrutura_ciclo);
+    
+    if ($resultado) {
+        $dia = $resultado['dia'];
+        $rotacao = $resultado['rotacao'];
+        $tipo = $resultado['tipo'];
+        $mostrar_resultado = true;
+    } else {
+        $erro = true;
+        $mensagem = 'Não foi possível calcular o turno para esta data.';
+    }
+}
 ?>
 
-<div class="row">
-  
+<!-- FORMULÁRIO COM NAVEGAÇÃO ENTRE MESES -->
+<form action="?a=calendario#resposta" method="post" class="card shadow-lg border-0 mx-auto my-4" style="max-width: 500px;">
+    <div class="card-body p-3">
+        <h4 class="card-title text-center text-primary mb-3">
+            <i class="fas fa-calendar-alt me-2"></i>Consulta de Turnos
+        </h4>
+        
+        <!-- Navegação entre meses - MAIS COMPACTA -->
+        <div class="row mb-3">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center">
+                    <a href="<?= $url_anterior ?>" class="btn btn-outline-primary btn-sm">
+                        <i class="fas fa-chevron-left"></i> <span class="d-none d-sm-inline">Mês Anterior</span>
+                    </a>
+                    
+                    <h5 class="text-primary mb-0 fw-bold text-center" style="font-size: 1.1rem;">
+                        <?= date('F Y', strtotime($mes_atual . '-01')) ?>
+                    </h5>
+                    
+                    <a href="<?= $url_seguinte ?>" class="btn btn-outline-primary btn-sm">
+                        <span class="d-none d-sm-inline">Próximo Mês</span> <i class="fas fa-chevron-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mb-3">
+            <label class="form-label fw-semibold text-primary h6">Turno:</label>
+            <select class="form-select form-select-sm" name="turnos" id="turnos" required>
+                <option value="">Selecione...</option>
+                <option value="a" <?= ($turno == 'a') ? 'selected' : '' ?>>Turno A</option>
+                <option value="b" <?= ($turno == 'b') ? 'selected' : '' ?>>Turno B</option>
+                <option value="c" <?= ($turno == 'c') ? 'selected' : '' ?>>Turno C</option>
+                <option value="d" <?= ($turno == 'd') ? 'selected' : '' ?>>Turno D</option>
+            </select>
+        </div>
+        
+        <div class="mb-3">
+            <label class="form-label fw-semibold text-primary h6">Data específica:</label>
+            <input type="date" class="form-control form-control-sm" name="data" required value="<?= $data_inserida ?>">
+        </div>
+        
+        <button type="submit" class="btn btn-primary w-100 py-2">
+            <i class="fas fa-search me-2"></i>Consultar
+        </button>
+    </div>
+</form>
+
+<script>
+// Função para definir um cookie
+function setCookie(name, value, days) {
+    var expires = "";
+    if (days) {
+        var date = new Date();
+        date.setTime(date.getTime() + (days * 24 * 60 * 60 * 1000));
+        expires = "; expires=" + date.toUTCString();
+    }
+    document.cookie = name + "=" + (value || "") + expires + "; path=/";
+}
+
+// Função para obter o valor do cookie
+function getCookie(name) {
+    var nameEQ = name + "=";
+    var ca = document.cookie.split(';');
+    for (var i = 0; i < ca.length; i++) {
+        var c = ca[i];
+        while (c.charAt(0) === ' ') c = c.substring(1, c.length);
+        if (c.indexOf(nameEQ) === 0) return c.substring(nameEQ.length, c.length);
+    }
+    return null;
+}
+
+// Quando a página carregar
+document.addEventListener('DOMContentLoaded', function() {
+    var turnosSelect = document.getElementById('turnos');
+    
+    // Tentar obter o turno da URL primeiro
+    var urlParams = new URLSearchParams(window.location.search);
+    var turnoUrl = urlParams.get('turno');
+    
+    // Carregar o valor do cookie ou da URL
+    var savedTurno = turnoUrl || getCookie('selectedTurno');
+    if (savedTurno && turnosSelect) {
+        turnosSelect.value = savedTurno;
+        
+        // Atualizar o cookie se veio da URL
+        if (turnoUrl) {
+            setCookie('selectedTurno', turnoUrl, 365);
+        }
+    }
+
+    // Definir o cookie quando o formulário é enviado
+    var form = document.querySelector('form');
+    if (form) {
+        form.addEventListener('submit', function() {
+            var selectedTurno = turnosSelect ? turnosSelect.value : '';
+            if (selectedTurno) {
+                setCookie('selectedTurno', selectedTurno, 365);
+            }
+        });
+    }
+    
+    // Atualizar links de navegação com o turno atual
+    function updateNavigationLinks() {
+        var currentTurno = turnosSelect ? turnosSelect.value : '';
+        var prevLinks = document.querySelectorAll('a[href*="?a=calendario&mes="]');
+        
+        if (currentTurno) {
+            // Atualizar links existentes
+            prevLinks.forEach(function(link) {
+                var href = link.getAttribute('href');
+                if (href && !href.includes('turno=')) {
+                    var separator = href.includes('?') ? '&' : '?';
+                    link.setAttribute('href', href + separator + 'turno=' + currentTurno);
+                }
+            });
+        }
+    }
+    
+    // Atualizar links quando o turno mudar
+    if (turnosSelect) {
+        turnosSelect.addEventListener('change', function() {
+            setCookie('selectedTurno', this.value, 365);
+            updateNavigationLinks();
+        });
+    }
+    
+    updateNavigationLinks();
+});
+</script>
+<style>
+.calendar-modern {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 5px 25px rgba(0,0,0,0.1);
+    overflow: hidden;
+    max-width: 100%;
+    margin: 0 auto;
+}
+
+.calendar-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 15px 10px;
+}
+
+.calendar-header h3 {
+    font-size: 1.3rem;
+    margin-bottom: 5px;
+}
+
+.calendar-header p {
+    font-size: 0.9rem;
+    margin-bottom: 0;
+}
+
+/* TABELA MAIS RESPONSIVA */
+.calendar-table {
+    width: 100%;
+    min-width: 300px;
+}
+
+.calendar-table th {
+    font-size: 0.75rem;
+    padding: 8px 4px !important;
+    font-weight: 600;
+}
+
+.calendar-table td {
+    padding: 4px !important;
+    height: 60px;
+    position: relative;
+}
+
+/* AJUSTES PARA DISPOSITIVOS MÓVEIS */
+@media (max-width: 576px) {
+    .calendar-table td {
+        height: 50px;
+    }
+    
+    .calendar-header {
+        padding: 12px 8px;
+    }
+    
+    .calendar-header h3 {
+        font-size: 1.1rem;
+    }
+    
+    .day-number {
+        font-size: 0.9rem;
+    }
+}
+
+@media (max-width: 400px) {
+    .calendar-table td {
+        height: 45px;
+    }
+    
+    .calendar-table th {
+        font-size: 0.7rem;
+        padding: 6px 2px !important;
+    }
+    
+    .day-number {
+        font-size: 0.8rem;
+    }
+}
+
+.calendar-day {
+    transition: all 0.3s ease;
+    border: 1px solid #e9ecef;
+    vertical-align: middle;
+    position: relative;
+    width: 14.28%; /* 100% / 7 dias */
+}
+
+.calendar-day:hover {
+    transform: scale(1.05);
+    box-shadow: 0 3px 15px rgba(0,0,0,0.1);
+}
+
+.day-current {
+    background: #dc3545 !important;
+    color: white !important;
+    font-weight: bold;
+    border: 3px solid #ffc107 !important;
+}
+
+.day-folga {
+    background: #28a745 !important;
+    color: white !important;
+}
+
+.day-manha {
+    background: #ffc107 !important;
+    color: black !important;
+}
+
+.day-tarde {
+    background: #007bff !important;
+    color: white !important;
+}
+
+.day-noite {
+    background: #6c757d !important;
+    color: white !important;
+}
+
+.legend-item {
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-weight: 500;
+    font-size: 0.8rem;
+}
+
+/* LEGENDA RESPONSIVA */
+.legend-container {
+    gap: 8px;
+    padding: 0 10px;
+}
+
+@media (max-width: 768px) {
+    .legend-container {
+        gap: 5px;
+    }
+    
+    .legend-item {
+        padding: 4px 8px;
+        font-size: 0.75rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .legend-container {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .legend-item {
+        width: auto;
+        margin-bottom: 5px;
+    }
+}
+
+.result-card {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    border: none;
+    border-radius: 15px;
+    max-width: 95%;
+}
+
+.icon-turno {
+    font-size: 2.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.day-feriado {
+    position: relative;
+    background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%) !important;
+    border: 2px solid #ffc107 !important;
+}
+
+.calendar-empty {
+    background: #f8f9fa !important;
+    color: #6c757d !important;
+}
+
+.feriado-icon {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    font-size: 0.6rem;
+    color: #dc3545;
+}
+
+.day-number {
+    font-weight: bold;
+    font-size: 1rem;
+}
+
+/* GARANTIR QUE A TABELA NÃO FAÇA SCROLL HORIZONTAL */
+.table-responsive {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* EM DISPOSITIVOS MUITO PEQUENOS, AJUSTAR MAIS */
+@media (max-width: 360px) {
+    .calendar-table td {
+        height: 40px;
+        padding: 2px !important;
+    }
+    
+    .calendar-table th {
+        font-size: 0.65rem;
+        padding: 4px 1px !important;
+    }
+    
+    .day-number {
+        font-size: 0.75rem;
+    }
+    
+    .feriado-icon {
+        font-size: 0.5rem;
+        top: 1px;
+        right: 1px;
+    }
+}
+
+/* MELHORAR VISUALIZAÇÃO EM TABLETS */
+@media (min-width: 768px) and (max-width: 1024px) {
+    .calendar-table td {
+        height: 70px;
+    }
+    
+    .calendar-header {
+        padding: 18px;
+    }
+}
+
+/* FORMULÁRIO RESPONSIVO */
+@media (max-width: 576px) {
+    .card {
+        margin: 10px !important;
+    }
+    
+    .card-body {
+        padding: 15px !important;
+    }
+}
+</style>
+
+<?php if($erro): ?>
+    <div class="alert alert-danger text-center shadow-lg rounded-3 p-3 mx-2" style="max-width: 500px;">
+        <?= $mensagem ?>
+    </div>
+<?php endif; ?>
+
+<?php if(isset($mostrar_resultado) && $mostrar_resultado): ?>
+    <!-- RESULTADO DA CONSULTA -->
+    <div id="resposta" class="card result-card text-white text-center shadow-lg border-0 mb-4 mx-auto">
+        <div class="card-body py-4">
+            <?php
+            $icones = [
+                'Manhã' => 'fa-sun',
+                'Tarde' => 'fa-cloud-sun',
+                'Noite' => 'fa-moon',
+                'Folga depois de fazer Manhã' => 'fa-umbrella-beach',
+                'Folga depois de fazer Tarde' => 'fa-umbrella-beach',
+                'Folga depois de fazer Noite' => 'fa-umbrella-beach'
+            ];
+            $icone = $icones[$rotacao] ?? 'fa-calendar-check';
+            ?>
+            
+            <i class="fas <?= $icone ?> icon-turno"></i>
+            
+            <p class="h4 mb-2 text-white"><?= $data_inserida ?> &nbsp; Turno: <span class="badge bg-warning text-dark fs-6"><?= strtoupper($turno) ?></span></p>
+            <p class="h5 mb-3 text-white">
+                Neste dia está no <?= $dia ?>º dia de <?= $rotacao ?>
+            </p>
+        </div>
+    </div>
+<?php endif; ?>
 
 
+<div class="row justify-content-center mb-3">
+    <div class="col-12">
+        <!-- Título -->
+        <div class="text-center">
+            <span class="legend-item d-inline-block px-4 py-2" 
+                style="background: aquamarine; 
+                color: #000; border: 1px solid #e7cd0cff; border-radius: 10px;">
+                As cores mostram o turno para cada dia</span>
+        </div>
+        
+        <!-- Itens da legenda -->
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+         
+            
+            <span class="legend-item bg-success text-white m-2 px-3 py-2">Folga</span>
+            <span class="legend-item bg-warning text-dark m-2 px-3 py-2">Manhã</span>
+            <span class="legend-item bg-primary text-white m-2 px-3 py-2">Tarde</span>
+            <span class="legend-item bg-secondary text-white m-2 px-3 py-2">Noite</span>
+            <span class="legend-item m-2 px-3 py-2" 
+                style="background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%); 
+                color: #856404; border: 1px solid #ffc107;">Feriado</span>
+
+                   <?php if(isset($mostrar_resultado) && $mostrar_resultado): ?>
+            <span class="legend-item bg-danger text-white m-2 px-3 py-2">Dia Consultado</span>
+            <?php endif; ?>
+        </div>
+    </div>
 </div>
+
+<style>
+.legend-item {
+    border-radius: 8px;
+    font-weight: 500;
+    font-size: 0.85rem;
+    white-space: nowrap;
+}
+
+@media (max-width: 576px) {
+    .legend-item {
+        font-size: 0.75rem;
+        padding: 6px 12px !important;
+    }
+}
+</style>
+
 
 
 <?php
 
+$mes_nome = date('F Y', strtotime($mes_atual . '-01'));
+$mes_nome = strtr($mes_nome, [
+    'January' => 'Janeiro', 'February' => 'Fevereiro', 'March' => 'Março',
+    'April' => 'Abril', 'May' => 'Maio', 'June' => 'Junho', 'July' => 'Julho',
+    'August' => 'Agosto', 'September' => 'Setembro', 'October' => 'Outubro',
+    'November' => 'Novembro', 'December' => 'Dezembro'
+]);
 
+$this_year = substr($mes_atual, 0, 4);
+$this_month = substr($mes_atual, 5, 2);
+$dia_atual_consulta = (int)substr($data_inserida, 8, 2);
 
+// Obter feriados para o ano atual
+$feriados = get_feriados_portugal($this_year);
+$nomes_feriados = get_nomes_feriados($this_year);
+?>
 
-
-  $month_name1  = '';
-
- 
-
-switch (substr($data_inserida, 5, 2)) {
-
-  case '01':
-    $month_name1 = 'Janeiro';
-    break;
-
-    case '02':
-      $month_name1 = 'Fevereiro';
-      break;
-
-      case '03':
-        $month_name1 = 'Março';
-        break;
-
-        case '04':
-          $month_name1 = 'Abril';
-          break;
-
-          case '05':
-            $month_name1 = 'Maio';
-            break;
-
-            case '06':
-              $month_name1 = 'Junho';
-              break;
-
-              case '07':
-                $month_name1 = 'Julho';
-                break;
-
-                case '08':
-                  $month_name1 = 'Agosto';
-                  break;
-
-                  case '09':
-                    $month_name1 = 'Setembro';
-                    break;
-
-                    case '10':
-                      $month_name1 = 'Outubro';
-                      break;
-
-                      case '11':
-                        $month_name1 = 'Novembro';
-                        break;
-
-                        case '12':
-                          $month_name1 = 'Dezembro';
-                          break;
-
-  
-
-}
-
- 
- $month = "";
-  if ($month == "" || $year == "") { $this_month =  substr($data_inserida, 5, 2); $month_name = $month_name1; $this_year = substr($data_inserida, 0, 4); } 
-  else { $this_month = substr($data_inserida, 5, 2); $month_name = $month_name1; $this_year = substr($data_inserida, 0, 4); }  $last_month = $this_month - 1; $next_month = $this_month + 1; 
-   if ($last_month == 12) $last_year = $this_year - 1; else $last_year = $this_year; 
-   if ($next_month == 1) $next_year = $this_year + 1; 
-   else $next_year = $this_year;
-    echo " <p class=\"text-primary text-center mt-3 h3\"><B> $month_name1  $this_year</b></p><BR>\n" . " 
-
-  <div class=\"text-center h6\">
-        <span style=\" border: 2px solid #00f; font-size: 12px\" class=\"bg-danger pt-3 pb-3 pl-2 pr-2  \" width=\"50\">Dia </span>
-        <span style=\" border: 2px solid #00f; font-size: 12px\" class=\"bg-success text-danger pt-3 pb-3 pl-1 pr-2 \">Folga </span>
-        <span style=\" border: 2px solid #00f; font-size: 12px\" class=\"bg-warning pt-3  pb-3 pl-1 pr-1 text-dark \">Manhã </span>
-        <span style=\" border: 2px solid #00f; font-size: 12px\" class=\"bg-primary pt-3 pb-3 pl-1 pr-2 text-dark \">Tarde </span>
-        <span style=\" border: 2px solid #00f; font-size: 12px\" class=\"bg-secondary pt-3 pb-3 pl-1 pr-2 text-dark\">Noite </span>
-  </div>
-<br>
-    <TABLE class=\"text-dark text-center h5 \" align=\"center\" border=\"2\" bordercolor=\"#0000ff\" cellpadding=\"5\" cellspacing=\"0\">\n" . 
-
-    "<TR bgcolor=\"aquamarine\">\n" . "<TH width=\"50\">Dom</th>\n" . "<TH width=\"50\">Seg</th>\n" . 
-    "<TH width=\"50\">Ter</th>\n" . "<TH width=\"50\">Qua</th>\n" . "<TH width=\"50\">Qui</th>\n" . 
-    "<TH width=\"50\">Sex</th>\n" . "<TH width=\"50\">Sab</th>\n" . "</tr>\n"; 
-
-     $first_day = date("w", mktime(0, 0, 0, $this_month, 1, $this_year)); 
-     $total_days = date("t", mktime(0, 0, 0, $this_month, 1, $this_year)); 
-      $week_num = 1; $day_num = 1;  
-      
-      while ($week_num <= 6) {
-        
-        echo "<TR>\n"; 
-
-     for ( $i = 0; $i <= 6; $i++ ) { 
-
-      if ($week_num == 1) { 
-       if ($i < $first_day) $the_day = " "; 
-        else if ($i == $first_day) { $the_day = 1; } } 
-        else { 
-         if ($the_day > $total_days){
-          $the_day = " ";
-          $bg = '';
-         }  
-        } 
-     
-        $cor = 'primary';
-
-
-           if($the_day == substr($data_inserida, 8, 2)){
-            $cor = 'light';
-            $bg = 'danger';
-
-
-            //////////////////////////////////////  folga //////////////////////////////////////////////////////
-
-          }elseif($the_day == substr($data_inserida, 8, 2) + 1 && $folga == 1 ||
-                  $the_day == substr($data_inserida, 8, 2) + 8 && $folga == 1 ||
-                  $the_day == substr($data_inserida, 8, 2) + 9 && $folga == 1 ||
-                  $the_day == substr($data_inserida, 8, 2) - 8 && $folga == 1 ||
-                  $the_day == substr($data_inserida, 8, 2) - 7 && $folga == 1 ||
-
-                  $the_day == substr($data_inserida, 8, 2)- 15 && $folga == 1 ||
-                  $the_day == substr($data_inserida, 8, 2)- 16 && $folga == 1 ||
-                  $the_day == substr($data_inserida, 8, 2)+ 16 && $folga == 1 ||
-                  $the_day == substr($data_inserida, 8, 2)+ 17 && $folga == 1 ||
-
-                  $the_day == substr($data_inserida, 8, 2)+ 25 && $folga == 1 ||
-                  $the_day == substr($data_inserida, 8, 2)+ 24 && $folga == 1 ||
-                  $the_day == substr($data_inserida, 8, 2)- 23 && $folga == 1 ||
-                  $the_day == substr($data_inserida, 8, 2)- 24 && $folga == 1 
+<div class="calendar-modern mx-auto mb-4">
+    <div class="calendar-header text-center">
+        <h3 class="mb-0">
+            <i class="far fa-calendar-alt me-2"></i>
+            <?= $mes_nome ?>
+        </h3>
+        <?php if($turno): ?>
+            <p class="mb-0 mt-2 opacity-75 h4">Turno <?= strtoupper($turno) ?> selecionado</p>
+        <?php else: ?>
+            <p class="mb-0 mt-2 opacity-75">Selecione um turno para ver os horários</p>
+        <?php endif; ?>
+    </div>
+    
+    <div class="table-responsive">
+        <table class="table table-bordered mb-0 calendar-table">
+            <thead class="table-light">
+                <tr>
+                    <th class="text-center">Dom</th>
+                    <th class="text-center">Seg</th>
+                    <th class="text-center">Ter</th>
+                    <th class="text-center">Qua</th>
+                    <th class="text-center">Qui</th>
+                    <th class="text-center">Sex</th>
+                    <th class="text-center">Sab</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php
+                $first_day = date("w", strtotime($mes_atual . '-01'));
+                $total_days = date("t", strtotime($mes_atual . '-01'));
                 
-                  ){
+                $day_counter = 1;
+                $week_num = 1;
 
-                    $cor = 'danger';
-                    $bg = 'success';
-
-                  }elseif($the_day == substr($data_inserida, 8, 2) - 1 && $folga == 1 ||
-                  $the_day == substr($data_inserida, 8, 2) - 2 && $folga == 1 ||
-                  $the_day == substr($data_inserida, 8, 2) - 3 && $folga == 1 ||
-                  $the_day == substr($data_inserida, 8, 2) - 4 && $folga == 1 ||
-                  $the_day == substr($data_inserida, 8, 2) - 5 && $folga == 1 ||
-                  $the_day == substr($data_inserida, 8, 2) - 6 && $folga == 1 ||
-                  $the_day == substr($data_inserida, 8, 2)+ 18 && $folga == 1 ||
-                  $the_day == substr($data_inserida, 8, 2)+ 19 && $folga == 1 ||
-                  $the_day == substr($data_inserida, 8, 2)+ 20 && $folga == 1 ||
-                  $the_day == substr($data_inserida, 8, 2)+ 21 && $folga == 1 ||
-                  $the_day == substr($data_inserida, 8, 2)+ 22 && $folga == 1 ||
-                  $the_day == substr($data_inserida, 8, 2)+ 23 && $folga == 1 ||
-                  $the_day == substr($data_inserida, 8, 2)- 25 && $folga == 1 ||
-                  $the_day == substr($data_inserida, 8, 2)- 26 && $folga == 1 ||
-                  $the_day == substr($data_inserida, 8, 2)- 27 && $folga == 1 ||
-                  $the_day == substr($data_inserida, 8, 2)- 28 && $folga == 1 ||
-                  $the_day == substr($data_inserida, 8, 2)- 29 && $folga == 1 ||
-                  $the_day == substr($data_inserida, 8, 2)- 30 && $folga == 1 
-                
-                  ){
-
-                    if($rotacao == ' Folga depois de fazer Noite'){
-                      $cor = 'dark'; 
-                      $bg = 'secondary'; 
-                    }elseif($rotacao == ' Folga depois de fazer Tarde'){
-                      $cor = 'dark';
-                      $bg = 'primary';  
-                    }elseif($rotacao == ' Folga depois de fazer Manhã'){
-                      $cor = 'dark';
-                      $bg = 'warning';  
-                    }
-
-
-                  }elseif($the_day == substr($data_inserida, 8, 2) + 7 && $folga == 1 ||
-                  $the_day == substr($data_inserida, 8, 2) + 2 && $folga == 1 ||
-                  $the_day == substr($data_inserida, 8, 2) + 3 && $folga == 1 ||
-                  $the_day == substr($data_inserida, 8, 2) + 4 && $folga == 1 ||
-                  $the_day == substr($data_inserida, 8, 2) + 5 && $folga == 1 ||
-                  $the_day == substr($data_inserida, 8, 2) + 6 && $folga == 1 ||
-                  $the_day == substr($data_inserida, 8, 2)+ 26 && $folga == 1 ||
-                  $the_day == substr($data_inserida, 8, 2)+ 27 && $folga == 1 ||
-                  $the_day == substr($data_inserida, 8, 2)+ 28 && $folga == 1 ||
-                  $the_day == substr($data_inserida, 8, 2)+ 29 && $folga == 1 ||
-                  $the_day == substr($data_inserida, 8, 2)+ 30 && $folga == 1 ||
-                  $the_day == substr($data_inserida, 8, 2)- 17 && $folga == 1 ||
-                  $the_day == substr($data_inserida, 8, 2)- 18 && $folga == 1 ||
-                  $the_day == substr($data_inserida, 8, 2)- 19 && $folga == 1 ||
-                  $the_day == substr($data_inserida, 8, 2)- 20 && $folga == 1 ||
-                  $the_day == substr($data_inserida, 8, 2)- 21 && $folga == 1 ||
-                  $the_day == substr($data_inserida, 8, 2)- 22 && $folga == 1 
-                   
-                
-                  ){
-
-                    if($rotacao == ' Folga depois de fazer Noite'){
-                      $cor = 'dark'; 
-                      $bg = 'primary'; 
-                    }elseif($rotacao == ' Folga depois de fazer Tarde'){
-                      $cor = 'dark';
-                      $bg = 'warning';  
-                    }elseif($rotacao == ' Folga depois de fazer Manhã'){
-                      $cor = 'dark';
-                      $bg = 'secondary';  
-                    }
-
-
-                  }elseif($the_day == substr($data_inserida, 8, 2) - 9 && $folga == 1 ||
-                  $the_day == substr($data_inserida, 8, 2) -10 && $folga == 1 ||
-                  $the_day == substr($data_inserida, 8, 2) -11 && $folga == 1 ||
-                  $the_day == substr($data_inserida, 8, 2) -12 && $folga == 1 ||
-                  $the_day == substr($data_inserida, 8, 2) -13 && $folga == 1 ||
-                  $the_day == substr($data_inserida, 8, 2) -14 && $folga == 1 ||
-                  $the_day == substr($data_inserida, 8, 2)+ 10 && $folga == 1 ||
-                  $the_day == substr($data_inserida, 8, 2)+ 11 && $folga == 1 ||
-                  $the_day == substr($data_inserida, 8, 2)+ 12 && $folga == 1 ||
-                  $the_day == substr($data_inserida, 8, 2)+ 13 && $folga == 1 ||
-                  $the_day == substr($data_inserida, 8, 2)+ 14 && $folga == 1 ||
-                  $the_day == substr($data_inserida, 8, 2)+ 15 && $folga == 1 
-                 
-                
-                  ){
-
-                    if($rotacao == ' Folga depois de fazer Noite'){
-                      $cor = 'dark'; 
-                      $bg = 'warning'; 
-                    }elseif($rotacao == ' Folga depois de fazer Tarde'){
-                      $cor = 'dark';
-                      $bg = 'secondary';  
-                    }elseif($rotacao == ' Folga depois de fazer Manhã'){
-                      $cor = 'dark';
-                      $bg = 'primary';  
-                    }
-
-
-
-// /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// /////////////////////////////////////    trabalho = 1 //////////////////////////////////////////////////////////////////////
-
-
-                  }elseif($the_day == substr($data_inserida, 8, 2) -1 && $trabalho == 1 ||
-                  $the_day == substr($data_inserida, 8, 2) - 2 && $trabalho == 1 ||
-                  $the_day == substr($data_inserida, 8, 2) + 6 && $trabalho == 1 ||
-                  $the_day == substr($data_inserida, 8, 2) + 7 && $trabalho == 1 ||
-                  $the_day == substr($data_inserida, 8, 2) - 9 && $trabalho == 1 ||
-                  $the_day == substr($data_inserida, 8, 2)- 10 && $trabalho == 1 ||
-                  $the_day == substr($data_inserida, 8, 2)- 17 && $trabalho == 1 ||
-                  $the_day == substr($data_inserida, 8, 2)- 18 && $trabalho == 1 ||
-                  $the_day == substr($data_inserida, 8, 2)+ 14 && $trabalho == 1 ||
-                  $the_day == substr($data_inserida, 8, 2)+ 15 && $trabalho == 1 ||
-                  $the_day == substr($data_inserida, 8, 2)+ 22 && $trabalho == 1 ||
-                  $the_day == substr($data_inserida, 8, 2)+ 23 && $trabalho == 1 ||
-                  $the_day == substr($data_inserida, 8, 2)- 25 && $trabalho == 1 ||
-                  $the_day == substr($data_inserida, 8, 2)- 26 && $trabalho == 1 ||
-                  $the_day == substr($data_inserida, 8, 2)+ 30 && $trabalho == 1 
-                
-                  ){
-
-                    $cor = 'danger';
-                    $bg = 'success';
-
-                  }elseif($the_day == substr($data_inserida, 8, 2) + 1 && $trabalho == 1 ||
-                  $the_day == substr($data_inserida, 8, 2) + 2 && $trabalho == 1  ||
-                  $the_day == substr($data_inserida, 8, 2) + 3 && $trabalho == 1  ||
-                  $the_day == substr($data_inserida, 8, 2) + 4 && $trabalho == 1  ||
-                  $the_day == substr($data_inserida, 8, 2) + 5 && $trabalho == 1  ||
-                  $the_day == substr($data_inserida, 8, 2)+ 24 && $trabalho == 1  ||
-                  $the_day == substr($data_inserida, 8, 2)+ 25 && $trabalho == 1  ||
-                  $the_day == substr($data_inserida, 8, 2)+ 26 && $trabalho == 1  ||
-                  $the_day == substr($data_inserida, 8, 2)+ 27 && $trabalho == 1  ||
-                  $the_day == substr($data_inserida, 8, 2)+ 28 && $trabalho == 1  ||
-                  $the_day == substr($data_inserida, 8, 2)+ 29 && $trabalho == 1  ||
-                  $the_day == substr($data_inserida, 8, 2)- 19 && $trabalho == 1  ||
-                  $the_day == substr($data_inserida, 8, 2)- 20 && $trabalho == 1  ||
-                  $the_day == substr($data_inserida, 8, 2)- 21 && $trabalho == 1  ||
-                  $the_day == substr($data_inserida, 8, 2)- 22 && $trabalho == 1  ||
-                  $the_day == substr($data_inserida, 8, 2)- 23 && $trabalho == 1  ||
-                  $the_day == substr($data_inserida, 8, 2)- 24 && $trabalho == 1  
-                
-                  ){
-                    if($rotacao == ' Noite'){
-                      $cor = 'dark'; 
-                      $bg = 'secondary'; 
-                    }elseif($rotacao == ' Tarde'){
-                      $cor = 'dark';
-                      $bg = 'primary';  
-                    }elseif($rotacao == ' Manhã'){
-                      $cor = 'dark';
-                      $bg = 'warning';  
-                    }
-                  
-
-
-                  }elseif($the_day == substr($data_inserida, 8, 2) + 8 && $trabalho == 1 ||
-                  $the_day == substr($data_inserida, 8, 2) + 9 && $trabalho == 1   ||
-                  $the_day == substr($data_inserida, 8, 2) + 10 && $trabalho == 1  ||
-                  $the_day == substr($data_inserida, 8, 2) + 11 && $trabalho == 1  ||
-                  $the_day == substr($data_inserida, 8, 2) + 12 && $trabalho == 1  ||
-                  $the_day == substr($data_inserida, 8, 2) + 13 && $trabalho == 1  ||
-                  $the_day == substr($data_inserida, 8, 2)- 11 && $trabalho == 1   ||
-                  $the_day == substr($data_inserida, 8, 2)- 12 && $trabalho == 1   ||
-                  $the_day == substr($data_inserida, 8, 2)- 13 && $trabalho == 1   ||
-                  $the_day == substr($data_inserida, 8, 2)- 14 && $trabalho == 1   ||
-                  $the_day == substr($data_inserida, 8, 2)- 15 && $trabalho == 1   ||
-                  $the_day == substr($data_inserida, 8, 2)- 16 && $trabalho == 1   
-                
-                  ){
-                    if($rotacao == ' Noite'){
-
-                      $cor = 'dark';
-                      $bg = 'primary'; 
-                     
-                    }elseif($rotacao == ' Tarde'){
-                      $cor = 'dark';
-                      $bg = 'warning';   
-                    }elseif($rotacao == ' Manhã'){
-                      $cor = 'dark'; 
-                      $bg = 'secondary'; 
-                    } 
-                  
-                   
-
-
-                  }elseif($the_day == substr($data_inserida, 8, 2) + 16 && $trabalho == 1 ||
-                  $the_day == substr($data_inserida, 8, 2) + 17 && $trabalho == 1 ||
-                  $the_day == substr($data_inserida, 8, 2) + 18 && $trabalho == 1 ||
-                  $the_day == substr($data_inserida, 8, 2) + 19 && $trabalho == 1 ||
-                  $the_day == substr($data_inserida, 8, 2) + 20 && $trabalho == 1 ||
-                  $the_day == substr($data_inserida, 8, 2) + 21 && $trabalho == 1 ||
-                  $the_day == substr($data_inserida, 8, 2)  - 3 && $trabalho == 1 ||
-                  $the_day == substr($data_inserida, 8, 2)  - 4 && $trabalho == 1 ||
-                  $the_day == substr($data_inserida, 8, 2)  - 5 && $trabalho == 1 ||
-                  $the_day == substr($data_inserida, 8, 2)  - 6 && $trabalho == 1 ||
-                  $the_day == substr($data_inserida, 8, 2)  - 7 && $trabalho == 1 ||
-                  $the_day == substr($data_inserida, 8, 2)  - 8 && $trabalho == 1 ||
-                  $the_day == substr($data_inserida, 8, 2)  - 27 && $trabalho == 1 ||
-                  $the_day == substr($data_inserida, 8, 2)  - 28 && $trabalho == 1 ||
-                  $the_day == substr($data_inserida, 8, 2)  - 29 & $trabalho == 1 ||
-                  $the_day == substr($data_inserida, 8, 2)  - 30 && $trabalho == 1 
-                
-                  ){
-
-                    if($rotacao == ' Noite'){
-                      $cor = 'dark';
-                      $bg = 'warning';  
-                    }elseif($rotacao == ' Tarde'){
-                      $cor = 'dark'; 
-                      $bg = 'secondary';    
-                    }elseif($rotacao == ' Manhã'){
+                while ($week_num <= 6) {
+                    echo '<tr>';
                     
-                      $cor = 'dark';
-                      $bg = 'primary'; 
+                    for ($i = 0; $i <= 6; $i++) {
+                        $display_day = " ";
+                        $css_classes = "calendar-day text-center align-middle";
+                        $is_feriado = false;
+                        $feriado_nome = '';
+                        
+                        if ($week_num == 1 && $i < $first_day) {
+                            // Célula vazia antes do primeiro dia
+                            echo "<td class='calendar-empty calendar-day'></td>";
+                        } elseif ($day_counter <= $total_days) {
+                            $display_day = $day_counter;
+                            $date_for_check = "{$this_year}-{$this_month}-" . str_pad($display_day, 2, '0', STR_PAD_LEFT);
+                            
+                            // Verificar se é feriado
+                            if (in_array($date_for_check, $feriados)) {
+                                $is_feriado = true;
+                                $feriado_nome = $nomes_feriados[$date_for_check] ?? 'Feriado';
+                                $css_classes .= " day-feriado";
+                            }
+                            
+                            // Obter status do dia usando a lógica simplificada
+                            $day_status = get_day_status_simplificado($date_for_check, $turno, $inicios_turnos, $estrutura_ciclo);
+                            
+                            if ($turno && !$is_feriado) {
+                                $css_classes .= " " . $day_status['class'];
+                            }
+                            
+                            // Destacar o dia que foi consultado (se houver consulta)
+                            if (isset($mostrar_resultado) && $mostrar_resultado && (int)$display_day === $dia_atual_consulta) {
+                                $css_classes = 'calendar-day text-center align-middle day-current';
+                            }
+                            
+                            echo "<td class='{$css_classes}' title='" . ($is_feriado ? $feriado_nome : $day_status['status']) . "'>";
+                            
+                            // Número do dia
+                            echo "<span class='day-number'>{$display_day}</span>";
+                            
+                            // Ícone de feriado
+                            if ($is_feriado) {
+                                echo '<div class="feriado-icon" title="' . $feriado_nome . '">';
+                                echo '<i class="fas fa-star"></i>';
+                                echo '</div>';
+                            }
+                            
+                            echo "</td>";
+                            
+                            $day_counter++;
+                        } else {
+                            // Célula vazia depois do último dia
+                            echo "<td class='calendar-empty calendar-day'></td>";
+                        }
                     }
-
-               
-
-
-
-
-/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-/////////////////////////////////////   fim trabalho = 1 //////////////////////////////////////////////////////////////////////
-
-
-
-
-
-/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-/////////////////////////////////////    trabalho = 2 //////////////////////////////////////////////////////////////////////
-
-
-}elseif($the_day == substr($data_inserida, 8, 2) -2 && $trabalho == 2 ||
-$the_day == substr($data_inserida, 8, 2) - 3 && $trabalho == 2 ||
-$the_day == substr($data_inserida, 8, 2) + 5 && $trabalho == 2 ||
-$the_day == substr($data_inserida, 8, 2) + 6 && $trabalho == 2 ||
-$the_day == substr($data_inserida, 8, 2)- 10 && $trabalho == 2 ||
-$the_day == substr($data_inserida, 8, 2)- 11 && $trabalho == 2 ||
-$the_day == substr($data_inserida, 8, 2)- 18 && $trabalho == 2 ||
-$the_day == substr($data_inserida, 8, 2)- 19 && $trabalho == 2 ||
-$the_day == substr($data_inserida, 8, 2)+ 13 && $trabalho == 2 ||
-$the_day == substr($data_inserida, 8, 2)+ 14 && $trabalho == 2 ||
-$the_day == substr($data_inserida, 8, 2)+ 21 && $trabalho == 2 ||
-$the_day == substr($data_inserida, 8, 2)+ 22 && $trabalho == 2 ||
-$the_day == substr($data_inserida, 8, 2)- 26 && $trabalho == 2 ||
-$the_day == substr($data_inserida, 8, 2)- 27 && $trabalho == 2 
-
-){
-
-  $cor = 'danger';
-  $bg = 'success';
-
-}elseif($the_day == substr($data_inserida, 8, 2) + 1 && $trabalho == 2  ||
-$the_day == substr($data_inserida, 8, 2) - 1 && $trabalho == 2 ||
-$the_day == substr($data_inserida, 8, 2) + 2 && $trabalho == 2 ||
-$the_day == substr($data_inserida, 8, 2) + 3 && $trabalho == 2 ||
-$the_day == substr($data_inserida, 8, 2) + 4 && $trabalho == 2 ||
-$the_day == substr($data_inserida, 8, 2)+ 23 && $trabalho == 2 ||
-$the_day == substr($data_inserida, 8, 2)+ 24 && $trabalho == 2 ||
-$the_day == substr($data_inserida, 8, 2)+ 25 && $trabalho == 2 ||
-$the_day == substr($data_inserida, 8, 2)+ 26 && $trabalho == 2 ||
-$the_day == substr($data_inserida, 8, 2)+ 27 && $trabalho == 2 ||
-$the_day == substr($data_inserida, 8, 2)+ 28 && $trabalho == 2 ||
-$the_day == substr($data_inserida, 8, 2)- 20 && $trabalho == 2 ||
-$the_day == substr($data_inserida, 8, 2)- 21 && $trabalho == 2 ||
-$the_day == substr($data_inserida, 8, 2)- 22 && $trabalho == 2 ||
-$the_day == substr($data_inserida, 8, 2)- 23 && $trabalho == 2 ||
-$the_day == substr($data_inserida, 8, 2)- 25 && $trabalho == 2 ||
-$the_day == substr($data_inserida, 8, 2)- 24 && $trabalho == 2 
-
-){
-
-  if($rotacao == ' Noite'){
-    $cor = 'dark'; 
-    $bg = 'secondary'; 
-  }elseif($rotacao == ' Tarde'){
-    $cor = 'dark';
-    $bg = 'primary';  
-  }elseif($rotacao == ' Manhã'){
-    $cor = 'dark';
-    $bg = 'warning';  
-  }
-
-
-}elseif($the_day == substr($data_inserida, 8, 2) + 7 && $trabalho == 2 ||
-$the_day == substr($data_inserida, 8, 2) + 8 && $trabalho == 2 ||
-$the_day == substr($data_inserida, 8, 2) + 9 && $trabalho == 2 ||
-$the_day == substr($data_inserida, 8, 2)+ 10 && $trabalho == 2 ||
-$the_day == substr($data_inserida, 8, 2)+ 11 && $trabalho == 2 ||
-$the_day == substr($data_inserida, 8, 2)+ 12 && $trabalho == 2 ||
-$the_day == substr($data_inserida, 8, 2)- 12 && $trabalho == 2 ||
-$the_day == substr($data_inserida, 8, 2)- 13 && $trabalho == 2 ||
-$the_day == substr($data_inserida, 8, 2)- 14 && $trabalho == 2 ||
-$the_day == substr($data_inserida, 8, 2)- 15 && $trabalho == 2 ||
-$the_day == substr($data_inserida, 8, 2)- 17 && $trabalho == 2 ||
-$the_day == substr($data_inserida, 8, 2)- 16 && $trabalho == 2 
-
-){
-  if($rotacao == ' Noite'){
-
-    $cor = 'dark';
-    $bg = 'primary'; 
-   
-  }elseif($rotacao == ' Tarde'){
-    $cor = 'dark';
-    $bg = 'warning';   
-  }elseif($rotacao == ' Manhã'){
-    $cor = 'dark'; 
-    $bg = 'secondary'; 
-  } 
-
-
-}elseif($the_day == substr($data_inserida, 8, 2) + 15 && $trabalho == 2 ||
-$the_day == substr($data_inserida, 8, 2) + 16 && $trabalho == 2 ||
-$the_day == substr($data_inserida, 8, 2) + 17 && $trabalho == 2 ||
-$the_day == substr($data_inserida, 8, 2) + 18 && $trabalho == 2 ||
-$the_day == substr($data_inserida, 8, 2) + 19 && $trabalho == 2 ||
-$the_day == substr($data_inserida, 8, 2) + 20 && $trabalho == 2 ||
-$the_day == substr($data_inserida, 8, 2)  - 4 && $trabalho == 2 ||
-$the_day == substr($data_inserida, 8, 2)  - 5 && $trabalho == 2 ||
-$the_day == substr($data_inserida, 8, 2)  - 6 && $trabalho == 2 ||
-$the_day == substr($data_inserida, 8, 2)  - 7 && $trabalho == 2 ||
-$the_day == substr($data_inserida, 8, 2)  - 8 && $trabalho == 2 ||
-$the_day == substr($data_inserida, 8, 2)  - 9 && $trabalho == 2 ||
-$the_day == substr($data_inserida, 8, 2)  -28 && $trabalho == 2 ||
-$the_day == substr($data_inserida, 8, 2)  -29 && $trabalho == 2 ||
-$the_day == substr($data_inserida, 8, 2)  -30 && $trabalho == 2 
-
-){
-  if($rotacao == ' Noite'){
-    $cor = 'dark';
-    $bg = 'warning';  
-  }elseif($rotacao == ' Tarde'){
-    $cor = 'dark'; 
-    $bg = 'secondary';    
-  }elseif($rotacao == ' Manhã'){
-  
-    $cor = 'dark';
-    $bg = 'primary'; 
-  }
-
-
-
-
-/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-/////////////////////////////////////   fim trabalho = 2 //////////////////////////////////////////////////////////////////////
-
-
-
-
-
-/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-/////////////////////////////////////    trabalho = 3 //////////////////////////////////////////////////////////////////////
-
-
-}elseif($the_day == substr($data_inserida, 8, 2) - 4 && $trabalho == 3 ||
-$the_day == substr($data_inserida, 8, 2) - 3 && $trabalho == 3 ||
-$the_day == substr($data_inserida, 8, 2) + 5 && $trabalho == 3 ||
-$the_day == substr($data_inserida, 8, 2) + 4 && $trabalho == 3 ||
-$the_day == substr($data_inserida, 8, 2)- 12 && $trabalho == 3 ||
-$the_day == substr($data_inserida, 8, 2)- 11 && $trabalho == 3 ||
-$the_day == substr($data_inserida, 8, 2)- 20 && $trabalho == 3 ||
-$the_day == substr($data_inserida, 8, 2)- 19 && $trabalho == 3 ||
-$the_day == substr($data_inserida, 8, 2)+ 13 && $trabalho == 3 ||
-$the_day == substr($data_inserida, 8, 2)+ 12 && $trabalho == 3 ||
-$the_day == substr($data_inserida, 8, 2)+ 21 && $trabalho == 3 ||
-$the_day == substr($data_inserida, 8, 2)+ 20 && $trabalho == 3 ||
-$the_day == substr($data_inserida, 8, 2)- 27 && $trabalho == 3 ||
-$the_day == substr($data_inserida, 8, 2)- 28 && $trabalho == 3 ||
-$the_day == substr($data_inserida, 8, 2)+ 28 && $trabalho == 3 ||
-$the_day == substr($data_inserida, 8, 2)+ 29 && $trabalho == 3 
-
-
-){
-
-  $cor = 'danger';
-  $bg = 'success';
-
-}elseif($the_day == substr($data_inserida, 8, 2) + 1 && $trabalho == 3 ||
-$the_day == substr($data_inserida, 8, 2) - 1 && $trabalho == 3 ||
-$the_day == substr($data_inserida, 8, 2) - 2 && $trabalho == 3 ||
-$the_day == substr($data_inserida, 8, 2) + 2 && $trabalho == 3 ||
-$the_day == substr($data_inserida, 8, 2) + 3 && $trabalho == 3 ||
-$the_day == substr($data_inserida, 8, 2)+ 22 && $trabalho == 3 ||
-$the_day == substr($data_inserida, 8, 2)+ 23 && $trabalho == 3 ||
-$the_day == substr($data_inserida, 8, 2)+ 24 && $trabalho == 3 ||
-$the_day == substr($data_inserida, 8, 2)+ 25 && $trabalho == 3 ||
-$the_day == substr($data_inserida, 8, 2)+ 26 && $trabalho == 3 ||
-$the_day == substr($data_inserida, 8, 2)+ 27 && $trabalho == 3 ||
-$the_day == substr($data_inserida, 8, 2)- 26 && $trabalho == 3 ||
-$the_day == substr($data_inserida, 8, 2)- 21 && $trabalho == 3 ||
-$the_day == substr($data_inserida, 8, 2)- 22 && $trabalho == 3 ||
-$the_day == substr($data_inserida, 8, 2)- 23 && $trabalho == 3 ||
-$the_day == substr($data_inserida, 8, 2)- 25 && $trabalho == 3 ||
-$the_day == substr($data_inserida, 8, 2)- 24 && $trabalho == 3 
-
-){
-
-  if($rotacao == ' Noite'){
-    $cor = 'dark'; 
-    $bg = 'secondary'; 
-  }elseif($rotacao == ' Tarde'){
-    $cor = 'dark';
-    $bg = 'primary';  
-  }elseif($rotacao == ' Manhã'){
-    $cor = 'dark';
-    $bg = 'warning';  
-  }
-
-
-}elseif($the_day == substr($data_inserida, 8, 2) + 7 && $trabalho == 3 ||
-$the_day == substr($data_inserida, 8, 2) + 8 && $trabalho == 3 ||
-$the_day == substr($data_inserida, 8, 2)+  9 && $trabalho == 3 ||
-$the_day == substr($data_inserida, 8, 2)+ 10 && $trabalho == 3 ||
-$the_day == substr($data_inserida, 8, 2)+ 11 && $trabalho == 3 ||
-$the_day == substr($data_inserida, 8, 2)+ 6  && $trabalho == 3 ||
-$the_day == substr($data_inserida, 8, 2)+ 30 && $trabalho == 3 ||
-$the_day == substr($data_inserida, 8, 2)- 18 && $trabalho == 3 ||
-$the_day == substr($data_inserida, 8, 2)- 13 && $trabalho == 3 ||
-$the_day == substr($data_inserida, 8, 2)- 14 && $trabalho == 3 ||
-$the_day == substr($data_inserida, 8, 2)- 15 && $trabalho == 3 ||
-$the_day == substr($data_inserida, 8, 2)- 17 && $trabalho == 3 ||
-$the_day == substr($data_inserida, 8, 2)- 16 && $trabalho == 3 
-
-){
-  if($rotacao == ' Noite'){
-
-    $cor = 'dark';
-    $bg = 'primary'; 
-   
-  }elseif($rotacao == ' Tarde'){
-    $cor = 'dark';
-    $bg = 'warning';   
-  }elseif($rotacao == ' Manhã'){
-    $cor = 'dark'; 
-    $bg = 'secondary'; 
-  } 
-
-
-}elseif($the_day == substr($data_inserida, 8, 2) + 15 && $trabalho == 3 ||
-$the_day == substr($data_inserida, 8, 2) + 16 && $trabalho == 3  ||
-$the_day == substr($data_inserida, 8, 2) + 17 && $trabalho == 3  ||
-$the_day == substr($data_inserida, 8, 2) + 18 && $trabalho == 3  ||
-$the_day == substr($data_inserida, 8, 2) + 19 && $trabalho == 3  ||
-$the_day == substr($data_inserida, 8, 2) + 14 && $trabalho == 3  ||
-$the_day == substr($data_inserida, 8, 2) - 10 && $trabalho == 3  ||
-$the_day == substr($data_inserida, 8, 2)  - 5 && $trabalho == 3  ||
-$the_day == substr($data_inserida, 8, 2)  - 6 && $trabalho == 3  ||
-$the_day == substr($data_inserida, 8, 2)  - 7 && $trabalho == 3  ||
-$the_day == substr($data_inserida, 8, 2)  - 8 && $trabalho == 3  ||
-$the_day == substr($data_inserida, 8, 2)  - 9 && $trabalho == 3  ||
-$the_day == substr($data_inserida, 8, 2) - 29 && $trabalho == 3  ||
-$the_day == substr($data_inserida, 8, 2) - 30 && $trabalho == 3  
-
-
-){
-  //manhã
-
-  if($rotacao == ' Noite'){
-    $cor = 'dark';
-    $bg = 'warning';  
-  }elseif($rotacao == ' Tarde'){
-    $cor = 'dark'; 
-    $bg = 'secondary';    
-  }elseif($rotacao == ' Manhã'){
-  
-    $cor = 'dark';
-    $bg = 'primary'; 
-  }  
-
-
-
-
-/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-/////////////////////////////////////   fim trabalho = 3 //////////////////////////////////////////////////////////////////////
-
-
-
-
-/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-/////////////////////////////////////    trabalho = 4 //////////////////////////////////////////////////////////////////////
-
-
-}elseif($the_day == substr($data_inserida, 8, 2) - 4 && $trabalho == 4 ||
-$the_day == substr($data_inserida, 8, 2) - 5 && $trabalho == 4 ||
-$the_day == substr($data_inserida, 8, 2) + 3 && $trabalho == 4 ||
-$the_day == substr($data_inserida, 8, 2) + 4 && $trabalho == 4 ||
-$the_day == substr($data_inserida, 8, 2)- 12 && $trabalho == 4 ||
-$the_day == substr($data_inserida, 8, 2)- 13 && $trabalho == 4 ||
-$the_day == substr($data_inserida, 8, 2)- 20 && $trabalho == 4 ||
-$the_day == substr($data_inserida, 8, 2)- 21 && $trabalho == 4 ||
-$the_day == substr($data_inserida, 8, 2)+ 11 && $trabalho == 4 ||
-$the_day == substr($data_inserida, 8, 2)+ 12 && $trabalho == 4 ||
-$the_day == substr($data_inserida, 8, 2)+ 19 && $trabalho == 4 ||
-$the_day == substr($data_inserida, 8, 2)+ 20 && $trabalho == 4 ||
-$the_day == substr($data_inserida, 8, 2)- 29 && $trabalho == 4 ||
-$the_day == substr($data_inserida, 8, 2)- 28 && $trabalho == 4 ||
-$the_day == substr($data_inserida, 8, 2)+ 28 && $trabalho == 4 ||
-$the_day == substr($data_inserida, 8, 2)+ 27 && $trabalho == 4 
-
-
-){
-
-  $cor = 'danger';
-  $bg = 'success';
-
-}elseif($the_day == substr($data_inserida, 8, 2) + 1 && $trabalho == 4 ||
-$the_day == substr($data_inserida, 8, 2) - 1 && $trabalho == 4 ||
-$the_day == substr($data_inserida, 8, 2) - 2 && $trabalho == 4 ||
-$the_day == substr($data_inserida, 8, 2) + 2 && $trabalho == 4 ||
-$the_day == substr($data_inserida, 8, 2) - 3 && $trabalho == 4 ||
-$the_day == substr($data_inserida, 8, 2)+ 22 && $trabalho == 4 ||
-$the_day == substr($data_inserida, 8, 2)+ 23 && $trabalho == 4 ||
-$the_day == substr($data_inserida, 8, 2)+ 24 && $trabalho == 4 ||
-$the_day == substr($data_inserida, 8, 2)+ 25 && $trabalho == 4 ||
-$the_day == substr($data_inserida, 8, 2)+ 26 && $trabalho == 4 ||
-$the_day == substr($data_inserida, 8, 2)+ 21 && $trabalho == 4 ||
-$the_day == substr($data_inserida, 8, 2)- 26 && $trabalho == 4 ||
-$the_day == substr($data_inserida, 8, 2)- 27 && $trabalho == 4 ||
-$the_day == substr($data_inserida, 8, 2)- 22 && $trabalho == 4 ||
-$the_day == substr($data_inserida, 8, 2)- 23 && $trabalho == 4 ||
-$the_day == substr($data_inserida, 8, 2)- 25 && $trabalho == 4 ||
-$the_day == substr($data_inserida, 8, 2)- 24 && $trabalho == 4 
-
-){
-
-  if($rotacao == ' Noite'){
-    $cor = 'dark'; 
-    $bg = 'secondary'; 
-  }elseif($rotacao == ' Tarde'){
-    $cor = 'dark';
-    $bg = 'primary';  
-  }elseif($rotacao == ' Manhã'){
-    $cor = 'dark';
-    $bg = 'warning';  
-  }
-
-
-}elseif($the_day == substr($data_inserida, 8, 2) + 7 && $trabalho == 4 ||
-$the_day == substr($data_inserida, 8, 2) + 8 && $trabalho == 4 ||
-$the_day == substr($data_inserida, 8, 2)+  9 && $trabalho == 4 ||
-$the_day == substr($data_inserida, 8, 2)+ 10 && $trabalho == 4 ||
-$the_day == substr($data_inserida, 8, 2)+ 5  && $trabalho == 4 ||
-$the_day == substr($data_inserida, 8, 2)+ 6  && $trabalho == 4 ||
-$the_day == substr($data_inserida, 8, 2)+ 29 && $trabalho == 4 ||
-$the_day == substr($data_inserida, 8, 2)+ 30 && $trabalho == 4 ||
-$the_day == substr($data_inserida, 8, 2)- 18 && $trabalho == 4 ||
-$the_day == substr($data_inserida, 8, 2)- 19 && $trabalho == 4 ||
-$the_day == substr($data_inserida, 8, 2)- 14 && $trabalho == 4 ||
-$the_day == substr($data_inserida, 8, 2)- 15 && $trabalho == 4 ||
-$the_day == substr($data_inserida, 8, 2)- 17 && $trabalho == 4 ||
-$the_day == substr($data_inserida, 8, 2)- 16 && $trabalho == 4 
-
-){
-  if($rotacao == ' Noite'){
-
-    $cor = 'dark';
-    $bg = 'primary'; 
-   
-  }elseif($rotacao == ' Tarde'){
-    $cor = 'dark';
-    $bg = 'warning';   
-  }elseif($rotacao == ' Manhã'){
-    $cor = 'dark'; 
-    $bg = 'secondary'; 
-  } 
-
-
-}elseif($the_day == substr($data_inserida, 8, 2) + 15 && $trabalho == 4 ||
-$the_day == substr($data_inserida, 8, 2) + 16 && $trabalho == 4  ||
-$the_day == substr($data_inserida, 8, 2) + 17 && $trabalho == 4  ||
-$the_day == substr($data_inserida, 8, 2) + 18 && $trabalho == 4  ||
-$the_day == substr($data_inserida, 8, 2) + 13 && $trabalho == 4  ||
-$the_day == substr($data_inserida, 8, 2) + 14 && $trabalho == 4  ||
-$the_day == substr($data_inserida, 8, 2) - 10 && $trabalho == 4  ||
-$the_day == substr($data_inserida, 8, 2)  -11 && $trabalho == 4  ||
-$the_day == substr($data_inserida, 8, 2)  - 6 && $trabalho == 4  ||
-$the_day == substr($data_inserida, 8, 2)  - 7 && $trabalho == 4  ||
-$the_day == substr($data_inserida, 8, 2)  - 8 && $trabalho == 4  ||
-$the_day == substr($data_inserida, 8, 2)  - 9 && $trabalho == 4  ||
-$the_day == substr($data_inserida, 8, 2) - 30 && $trabalho == 4  
-  
-
-){
-  //manhã
-
-  if($rotacao == ' Noite'){
-    $cor = 'dark';
-    $bg = 'warning';  
-  }elseif($rotacao == ' Tarde'){
-    $cor = 'dark'; 
-    $bg = 'secondary';    
-  }elseif($rotacao == ' Manhã'){
-  
-    $cor = 'dark';
-    $bg = 'primary'; 
-  }  
-
-
-
-
-/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-/////////////////////////////////////   fim trabalho = 4 //////////////////////////////////////////////////////////////////////
-
-
-
-
-
-/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-/////////////////////////////////////    trabalho = 5 //////////////////////////////////////////////////////////////////////
-
-
-}elseif($the_day == substr($data_inserida, 8, 2) - 6 && $trabalho == 5 ||
-$the_day == substr($data_inserida, 8, 2) - 5 && $trabalho == 5 ||
-$the_day == substr($data_inserida, 8, 2) + 3 && $trabalho == 5 ||
-$the_day == substr($data_inserida, 8, 2) + 2 && $trabalho == 5 ||
-$the_day == substr($data_inserida, 8, 2)- 14 && $trabalho == 5 ||
-$the_day == substr($data_inserida, 8, 2)- 13 && $trabalho == 5 ||
-$the_day == substr($data_inserida, 8, 2)- 22 && $trabalho == 5 ||
-$the_day == substr($data_inserida, 8, 2)- 21 && $trabalho == 5 ||
-$the_day == substr($data_inserida, 8, 2)+ 11 && $trabalho == 5 ||
-$the_day == substr($data_inserida, 8, 2)+ 10 && $trabalho == 5 ||
-$the_day == substr($data_inserida, 8, 2)+ 18 && $trabalho == 5 ||
-$the_day == substr($data_inserida, 8, 2)+ 19 && $trabalho == 5 ||
-$the_day == substr($data_inserida, 8, 2)- 29 && $trabalho == 5 ||
-$the_day == substr($data_inserida, 8, 2)- 30 && $trabalho == 5 ||
-$the_day == substr($data_inserida, 8, 2)+ 26 && $trabalho == 5 ||
-$the_day == substr($data_inserida, 8, 2)+ 27 && $trabalho == 5 
-
-
-){
-
-  $cor = 'danger';
-  $bg = 'success';
-
-}elseif($the_day == substr($data_inserida, 8, 2) + 1 && $trabalho == 5 ||
-$the_day == substr($data_inserida, 8, 2) - 1 && $trabalho == 5 ||
-$the_day == substr($data_inserida, 8, 2) - 2 && $trabalho == 5 ||
-$the_day == substr($data_inserida, 8, 2) - 3 && $trabalho == 5 ||
-$the_day == substr($data_inserida, 8, 2) - 4 && $trabalho == 5 ||
-$the_day == substr($data_inserida, 8, 2)+ 22 && $trabalho == 5 ||
-$the_day == substr($data_inserida, 8, 2)+ 23 && $trabalho == 5 ||
-$the_day == substr($data_inserida, 8, 2)+ 24 && $trabalho == 5 ||
-$the_day == substr($data_inserida, 8, 2)+ 25 && $trabalho == 5 ||
-$the_day == substr($data_inserida, 8, 2)+ 20 && $trabalho == 5 ||
-$the_day == substr($data_inserida, 8, 2)+ 21 && $trabalho == 5 ||
-$the_day == substr($data_inserida, 8, 2)- 26 && $trabalho == 5 ||
-$the_day == substr($data_inserida, 8, 2)- 27 && $trabalho == 5 ||
-$the_day == substr($data_inserida, 8, 2)- 28 && $trabalho == 5 ||
-$the_day == substr($data_inserida, 8, 2)- 23 && $trabalho == 5 ||
-$the_day == substr($data_inserida, 8, 2)- 25 && $trabalho == 5 ||
-$the_day == substr($data_inserida, 8, 2)- 24 && $trabalho == 5 
-
-){
-
-  if($rotacao == ' Noite'){
-    $cor = 'dark'; 
-    $bg = 'secondary'; 
-  }elseif($rotacao == ' Tarde'){
-    $cor = 'dark';
-    $bg = 'primary';  
-  }elseif($rotacao == ' Manhã'){
-    $cor = 'dark';
-    $bg = 'warning';  
-  }
-
-
-}elseif($the_day == substr($data_inserida, 8, 2) + 7 && $trabalho == 5 ||
-$the_day == substr($data_inserida, 8, 2) + 8 && $trabalho == 5 ||
-$the_day == substr($data_inserida, 8, 2)+  9 && $trabalho == 5 ||
-$the_day == substr($data_inserida, 8, 2)+ 4  && $trabalho == 5 ||
-$the_day == substr($data_inserida, 8, 2)+ 5  && $trabalho == 5 ||
-$the_day == substr($data_inserida, 8, 2)+ 6  && $trabalho == 5 ||
-$the_day == substr($data_inserida, 8, 2)+ 29 && $trabalho == 5 ||
-$the_day == substr($data_inserida, 8, 2)+ 28 && $trabalho == 5 ||
-$the_day == substr($data_inserida, 8, 2)- 18 && $trabalho == 5 ||
-$the_day == substr($data_inserida, 8, 2)- 19 && $trabalho == 5 ||
-$the_day == substr($data_inserida, 8, 2)- 20 && $trabalho == 5 ||
-$the_day == substr($data_inserida, 8, 2)- 15 && $trabalho == 5 ||
-$the_day == substr($data_inserida, 8, 2)- 17 && $trabalho == 5 ||
-$the_day == substr($data_inserida, 8, 2)- 16 && $trabalho == 5 
-
-){
-  if($rotacao == ' Noite'){
-
-    $cor = 'dark';
-    $bg = 'primary'; 
-   
-  }elseif($rotacao == ' Tarde'){
-    $cor = 'dark';
-    $bg = 'warning';   
-  }elseif($rotacao == ' Manhã'){
-    $cor = 'dark'; 
-    $bg = 'secondary'; 
-  } 
-
-
-}elseif($the_day == substr($data_inserida, 8, 2) + 15 && $trabalho == 5 ||
-$the_day == substr($data_inserida, 8, 2) + 16 && $trabalho == 5  ||
-$the_day == substr($data_inserida, 8, 2) + 17 && $trabalho == 5  ||
-$the_day == substr($data_inserida, 8, 2) + 12 && $trabalho == 5  ||
-$the_day == substr($data_inserida, 8, 2) + 13 && $trabalho == 5  ||
-$the_day == substr($data_inserida, 8, 2) + 14 && $trabalho == 5  ||
-$the_day == substr($data_inserida, 8, 2) - 10 && $trabalho == 5  ||
-$the_day == substr($data_inserida, 8, 2)  -11 && $trabalho == 5  ||
-$the_day == substr($data_inserida, 8, 2)  -12 && $trabalho == 5  ||
-$the_day == substr($data_inserida, 8, 2)  - 7 && $trabalho == 5  ||
-$the_day == substr($data_inserida, 8, 2)  - 8 && $trabalho == 5  ||
-$the_day == substr($data_inserida, 8, 2)  - 9 && $trabalho == 5  
-
- 
-  
-
-){
-  //manhã
-
-  if($rotacao == ' Noite'){
-    $cor = 'dark';
-    $bg = 'warning';  
-  }elseif($rotacao == ' Tarde'){
-    $cor = 'dark'; 
-    $bg = 'secondary';    
-  }elseif($rotacao == ' Manhã'){
-  
-    $cor = 'dark';
-    $bg = 'primary'; 
-  }  
-
-
-
-
-/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-/////////////////////////////////////   fim trabalho = 5 //////////////////////////////////////////////////////////////////////
-
-
-
-
-
-
-
-/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-/////////////////////////////////////    trabalho = 6 //////////////////////////////////////////////////////////////////////
-
-
-}elseif($the_day == substr($data_inserida, 8, 2) - 6 && $trabalho == 6 ||
-$the_day == substr($data_inserida, 8, 2) - 7 && $trabalho == 6 ||
-$the_day == substr($data_inserida, 8, 2) + 1 && $trabalho == 6 ||
-$the_day == substr($data_inserida, 8, 2) + 2 && $trabalho == 6 ||
-$the_day == substr($data_inserida, 8, 2)- 14 && $trabalho == 6 ||
-$the_day == substr($data_inserida, 8, 2)- 15 && $trabalho == 6 ||
-$the_day == substr($data_inserida, 8, 2)- 22 && $trabalho == 6 ||
-$the_day == substr($data_inserida, 8, 2)- 23 && $trabalho == 6 ||
-$the_day == substr($data_inserida, 8, 2)+ 9  && $trabalho == 6 ||
-$the_day == substr($data_inserida, 8, 2)+ 10 && $trabalho == 6 ||
-$the_day == substr($data_inserida, 8, 2)+ 18 && $trabalho == 6 ||
-$the_day == substr($data_inserida, 8, 2)+ 17 && $trabalho == 6 ||
-$the_day == substr($data_inserida, 8, 2)- 30 && $trabalho == 6 ||
-$the_day == substr($data_inserida, 8, 2)+ 26 && $trabalho == 6 ||
-$the_day == substr($data_inserida, 8, 2)+ 25 && $trabalho == 6 
-
-
-){
-
-  $cor = 'danger';
-  $bg = 'success';
-
-}elseif($the_day == substr($data_inserida, 8, 2) -5 && $trabalho == 6 ||
-$the_day == substr($data_inserida, 8, 2) - 1 && $trabalho == 6 ||
-$the_day == substr($data_inserida, 8, 2) - 2 && $trabalho == 6 ||
-$the_day == substr($data_inserida, 8, 2) - 3 && $trabalho == 6 ||
-$the_day == substr($data_inserida, 8, 2) - 4 && $trabalho == 6 ||
-$the_day == substr($data_inserida, 8, 2)+ 22 && $trabalho == 6 ||
-$the_day == substr($data_inserida, 8, 2)+ 23 && $trabalho == 6 ||
-$the_day == substr($data_inserida, 8, 2)+ 24 && $trabalho == 6 ||
-$the_day == substr($data_inserida, 8, 2)+ 19 && $trabalho == 6 ||
-$the_day == substr($data_inserida, 8, 2)+ 20 && $trabalho == 6 ||
-$the_day == substr($data_inserida, 8, 2)+ 21 && $trabalho == 6 ||
-$the_day == substr($data_inserida, 8, 2)- 26 && $trabalho == 6 ||
-$the_day == substr($data_inserida, 8, 2)- 27 && $trabalho == 6 ||
-$the_day == substr($data_inserida, 8, 2)- 28 && $trabalho == 6 ||
-$the_day == substr($data_inserida, 8, 2)- 29 && $trabalho == 6 ||
-$the_day == substr($data_inserida, 8, 2)- 25 && $trabalho == 6 ||
-$the_day == substr($data_inserida, 8, 2)- 24 && $trabalho == 6 
-
-){
-
-  if($rotacao == ' Noite'){
-    $cor = 'dark'; 
-    $bg = 'secondary'; 
-  }elseif($rotacao == ' Tarde'){
-    $cor = 'dark';
-    $bg = 'primary';  
-  }elseif($rotacao == ' Manhã'){
-    $cor = 'dark';
-    $bg = 'warning';  
-  }
-
-
-}elseif($the_day == substr($data_inserida, 8, 2) + 7 && $trabalho == 6 ||
-$the_day == substr($data_inserida, 8, 2) + 8 && $trabalho == 6 ||
-$the_day == substr($data_inserida, 8, 2) + 3 && $trabalho == 6 ||
-$the_day == substr($data_inserida, 8, 2) + 4 && $trabalho == 6 ||
-$the_day == substr($data_inserida, 8, 2) + 5 && $trabalho == 6 ||
-$the_day == substr($data_inserida, 8, 2) + 6 && $trabalho == 6 ||
-$the_day == substr($data_inserida, 8, 2)+ 29 && $trabalho == 6 ||
-$the_day == substr($data_inserida, 8, 2)+ 28 && $trabalho == 6 ||
-$the_day == substr($data_inserida, 8, 2)+ 27 && $trabalho == 6 ||
-$the_day == substr($data_inserida, 8, 2)+ 30 && $trabalho == 6 ||
-$the_day == substr($data_inserida, 8, 2)- 18 && $trabalho == 6 ||
-$the_day == substr($data_inserida, 8, 2)- 19 && $trabalho == 6 ||
-$the_day == substr($data_inserida, 8, 2)- 20 && $trabalho == 6 ||
-$the_day == substr($data_inserida, 8, 2)- 21 && $trabalho == 6 ||
-$the_day == substr($data_inserida, 8, 2)- 17 && $trabalho == 6 ||
-$the_day == substr($data_inserida, 8, 2)- 16 && $trabalho == 6 
-
-){
-  if($rotacao == ' Noite'){
-
-    $cor = 'dark';
-    $bg = 'primary'; 
-   
-  }elseif($rotacao == ' Tarde'){
-    $cor = 'dark';
-    $bg = 'warning';   
-  }elseif($rotacao == ' Manhã'){
-    $cor = 'dark'; 
-    $bg = 'secondary'; 
-  } 
-
-
-}elseif($the_day == substr($data_inserida, 8, 2) + 15 && $trabalho == 6 ||
-$the_day == substr($data_inserida, 8, 2) + 16 && $trabalho == 6  ||
-$the_day == substr($data_inserida, 8, 2) + 11 && $trabalho == 6  ||
-$the_day == substr($data_inserida, 8, 2) + 12 && $trabalho == 6  ||
-$the_day == substr($data_inserida, 8, 2) + 13 && $trabalho == 6  ||
-$the_day == substr($data_inserida, 8, 2) + 14 && $trabalho == 6  ||
-$the_day == substr($data_inserida, 8, 2) - 10 && $trabalho == 6  ||
-$the_day == substr($data_inserida, 8, 2)  -11 && $trabalho == 6  ||
-$the_day == substr($data_inserida, 8, 2)  -12 && $trabalho == 6  ||
-$the_day == substr($data_inserida, 8, 2)  -13 && $trabalho == 6  ||
-$the_day == substr($data_inserida, 8, 2)  - 8 && $trabalho == 6  ||
-$the_day == substr($data_inserida, 8, 2)  - 9 && $trabalho == 6  
-
- 
-  
-
-){
-  //manhã
-
-  if($rotacao == ' Noite'){
-    $cor = 'dark';
-    $bg = 'warning';  
-  }elseif($rotacao == ' Tarde'){
-    $cor = 'dark'; 
-    $bg = 'secondary';    
-  }elseif($rotacao == ' Manhã'){
-  
-    $cor = 'dark';
-    $bg = 'primary'; 
-  }  
-
-
-
-
-/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-/////////////////////////////////////   fim trabalho = 6 //////////////////////////////////////////////////////////////////////
-
-
-
-
-
-
-
-  //////////////////////////////////////  folga //////////////////////////////////////////////////////
-
-
-          
-             }elseif($the_day == substr($data_inserida, 8, 2) - 1 && $folga == 2 ||
-                  $the_day == substr($data_inserida, 8, 2) - 8 && $folga == 2 ||
-                  $the_day == substr($data_inserida, 8, 2) - 9 && $folga == 2 ||
-                  $the_day == substr($data_inserida, 8, 2) + 8 && $folga == 2 ||
-                  $the_day == substr($data_inserida, 8, 2) + 7 && $folga == 2 ||
-
-                  $the_day == substr($data_inserida, 8, 2)+ 15 && $folga == 2 ||
-                  $the_day == substr($data_inserida, 8, 2)+ 16 && $folga == 2 ||
-                  $the_day == substr($data_inserida, 8, 2)- 16 && $folga == 2 ||
-                  $the_day == substr($data_inserida, 8, 2)- 17 && $folga == 2 ||
-
-                  $the_day == substr($data_inserida, 8, 2)- 25 && $folga == 2 ||
-                  $the_day == substr($data_inserida, 8, 2)- 24 && $folga == 2 ||
-                  $the_day == substr($data_inserida, 8, 2)+ 23 && $folga == 2 ||
-                  $the_day == substr($data_inserida, 8, 2)+ 24 && $folga == 2 
-                
-          
-             ){
-
-              $cor = 'danger';
-              $bg = 'success';
-
-
-            }elseif($the_day == substr($data_inserida, 8, 2) - 7 && $folga == 2 ||
-            $the_day == substr($data_inserida, 8, 2) - 2 && $folga == 2 ||
-            $the_day == substr($data_inserida, 8, 2) - 3 && $folga == 2 ||
-            $the_day == substr($data_inserida, 8, 2) - 4 && $folga == 2 ||
-            $the_day == substr($data_inserida, 8, 2) - 5 && $folga == 2 ||
-            $the_day == substr($data_inserida, 8, 2) - 6 && $folga == 2 ||
-            $the_day == substr($data_inserida, 8, 2)+ 18 && $folga == 2 ||
-            $the_day == substr($data_inserida, 8, 2)+ 19 && $folga == 2 ||
-            $the_day == substr($data_inserida, 8, 2)+ 20 && $folga == 2 ||
-            $the_day == substr($data_inserida, 8, 2)+ 21 && $folga == 2 ||
-            $the_day == substr($data_inserida, 8, 2)+ 22 && $folga == 2 ||
-            $the_day == substr($data_inserida, 8, 2)+ 17 && $folga == 2 ||
-            $the_day == substr($data_inserida, 8, 2)- 26 && $folga == 2 ||
-            $the_day == substr($data_inserida, 8, 2)- 27 && $folga == 2 ||
-            $the_day == substr($data_inserida, 8, 2)- 28 && $folga == 2 ||
-            $the_day == substr($data_inserida, 8, 2)- 29 && $folga == 2 ||
-            $the_day == substr($data_inserida, 8, 2)- 30 && $folga == 2 
-          
-            ){
-
-              if($rotacao == ' Folga depois de fazer Noite'){
-                $cor = 'dark'; 
-                $bg = 'secondary'; 
-              }elseif($rotacao == ' Folga depois de fazer Tarde'){
-                $cor = 'dark';
-                $bg = 'primary';  
-              }elseif($rotacao == ' Folga depois de fazer Manhã'){
-                $cor = 'dark';
-                $bg = 'warning';  
-              }
-
-
-            }elseif($the_day == substr($data_inserida, 8, 2) + 1 && $folga == 2 ||
-            $the_day == substr($data_inserida, 8, 2) + 2 && $folga == 2 ||
-            $the_day == substr($data_inserida, 8, 2) + 3 && $folga == 2 ||
-            $the_day == substr($data_inserida, 8, 2) + 4 && $folga == 2 ||
-            $the_day == substr($data_inserida, 8, 2) + 5 && $folga == 2 ||
-            $the_day == substr($data_inserida, 8, 2) + 6 && $folga == 2 ||
-            $the_day == substr($data_inserida, 8, 2)+ 25 && $folga == 2 ||
-            $the_day == substr($data_inserida, 8, 2)+ 26 && $folga == 2 ||
-            $the_day == substr($data_inserida, 8, 2)+ 27 && $folga == 2 ||
-            $the_day == substr($data_inserida, 8, 2)+ 28 && $folga == 2 ||
-            $the_day == substr($data_inserida, 8, 2)+ 29 && $folga == 2 ||
-            $the_day == substr($data_inserida, 8, 2)+ 30 && $folga == 2 ||
-            $the_day == substr($data_inserida, 8, 2)- 23 && $folga == 2 ||
-            $the_day == substr($data_inserida, 8, 2)- 18 && $folga == 2 ||
-            $the_day == substr($data_inserida, 8, 2)- 19 && $folga == 2 ||
-            $the_day == substr($data_inserida, 8, 2)- 20 && $folga == 2 ||
-            $the_day == substr($data_inserida, 8, 2)- 21 && $folga == 2 ||
-            $the_day == substr($data_inserida, 8, 2)- 22 && $folga == 2 
-             
-          
-            ){
-
-              if($rotacao == ' Folga depois de fazer Noite'){
-                $cor = 'dark'; 
-                $bg = 'primary'; 
-              }elseif($rotacao == ' Folga depois de fazer Tarde'){
-                $cor = 'dark';
-                $bg = 'warning';  
-              }elseif($rotacao == ' Folga depois de fazer Manhã'){
-                $cor = 'dark';
-                $bg = 'secondary';  
-              }
-
-
-            }elseif($the_day == substr($data_inserida, 8, 2) - 15 && $folga == 2 ||
-            $the_day == substr($data_inserida, 8, 2) -10 && $folga == 2 ||
-            $the_day == substr($data_inserida, 8, 2) -11 && $folga == 2 ||
-            $the_day == substr($data_inserida, 8, 2) -12 && $folga == 2 ||
-            $the_day == substr($data_inserida, 8, 2) -13 && $folga == 2 ||
-            $the_day == substr($data_inserida, 8, 2) -14 && $folga == 2 ||
-            $the_day == substr($data_inserida, 8, 2)+ 10 && $folga == 2 ||
-            $the_day == substr($data_inserida, 8, 2)+ 11 && $folga == 2 ||
-            $the_day == substr($data_inserida, 8, 2)+ 12 && $folga == 2 ||
-            $the_day == substr($data_inserida, 8, 2)+ 13 && $folga == 2 ||
-            $the_day == substr($data_inserida, 8, 2)+ 14 && $folga == 2 ||
-            $the_day == substr($data_inserida, 8, 2)+ 9  && $folga == 2 
-           
-          
-            ){
-
-              if($rotacao == ' Folga depois de fazer Noite'){
-                $cor = 'dark'; 
-                $bg = 'warning'; 
-              }elseif($rotacao == ' Folga depois de fazer Tarde'){
-                $cor = 'dark';
-                $bg = 'secondary';  
-              }elseif($rotacao == ' Folga depois de fazer Manhã'){
-                $cor = 'dark';
-                $bg = 'primary';  
-              }
-
-          
-          }
-          $feriado = "<br>";
-          $header = "h5";
-
-
-
-           $feriado = "<br>";
-           $header = "h5";
- 
-           if ($the_day == 1 && $month_name1 == "Janeiro"){
-             
-            
-             $feriado = '<br> <i class="fas fa-glass-cheers h5"></i>';
-             $header = "h6";
-            
-             $cor = "light";
-            }  
- 
-            if ($the_day == 16 && $month_name1 == "Fevereiro" && $this_year == 2021){
-             
-            
-             $feriado = '<br> <i class="fas fa-theater-masks h5"></i>';
-             $header = "h6";
-            
-             $cor = "light";
-            }  
- 
-            if ($the_day == 2 && $month_name1 == "Abril" && $this_year == 2021){
-             
-            
-             $feriado = '<br><i class="fas fa-cross h5"></i>';
-             $header = "h6";
-            
-             $cor = "light";
-            }  
- 
-            if ($the_day == 4 && $month_name1 == "Abril" && $this_year == 2021){
-             
-           
-             $feriado = '<br> <span class=" h5">P</span>';
-             $header = "h6";
-            
-             $cor = "light";
-            } 
-            
-            if ($the_day == 25 && $month_name1 == "Abril"){
-             
-            
-             $feriado = '<br> <i class="fas fa-dove h5"></i>';
-             $header = "h6";
-            
-             $cor = "light";
-            }  
-
-            if ($the_day == 1 && $month_name1 == "Maio"){
-             
-            
-              $feriado = '<br> <i class="fas fa-bullhorn h5"></i>';
-              $header = "h6";
-             
-              $cor = "light";
-             }  
-
-             if ($the_day == 3 && $month_name1 == "Junho" && $this_year == 2021){
-             
-            
-              $feriado = '<br> <i class="fas fa-bible h5"></i>';
-              $header = "h6";
-             
-              $cor = "light";
-             }  
-
-             if ($the_day == 10 && $month_name1 == "Junho"){
-             
-            
-              $feriado = '<br> <i class="fas fa-flag h5"></i>';
-              $header = "h6";
-             
-              $cor = "light";
-             }  
-
-             if ($the_day == 15 && $month_name1 == "Agosto"){
-             
-            
-              $feriado = '<br> <i class="fas fa-church h5"></i>';
-              $header = "h6";
-             
-              $cor = "light";
-             }  
-
-             
-             if ($the_day == 19 && $month_name1 == "Agosto"){
-             
-            
-              $feriado = '<br> <i class="fas fa-university h5"></i>';
-              $header = "h6";
-             
-              $cor = "light";
-             }
-
-             if ($the_day == 5 && $month_name1 == "Outubro"){
-             
-            
-              $feriado = '<br> <i class="fas fa-crown h5"></i>';
-              $header = "h6";
-             
-              $cor = "light";
-             }
-
-             if ($the_day == 1 && $month_name1 == "Novembro"){
-             
-            
-              $feriado = '<br> <i class="fas fa-cross h5"></i>';
-              $header = "h6";
-             
-              $cor = "light";
-             }
-
-             if ($the_day == 1 && $month_name1 == "Dezembro"){
-             
-            
-              $feriado = '<br> <i class="fas fa-flag h5"></i>';
-              $header = "h6";
-             
-              $cor = "light";
-             }
-
-             if ($the_day == 8 && $month_name1 == "Dezembro"){
-             
-            
-              $feriado = '<br> <i class="fas fa-church h5"></i>';
-              $header = "h6";
-             
-              $cor = "light";
-             }
- 
- 
- 
- 
- 
-            if ($the_day == 25 && $month_name1 == "Dezembro"){
-             
-             
-             $feriado = '<br> <i class="fas fa-air-freshener h5"></i>';
-             $header = "h6";
-            
-             $cor = "light";
-            } 
-
-           if ($the_day == " "){
-            
-            $bg = '';
-           }  
-
-
-
-           
-
-
-          echo "<TD class=\"bg-$bg $header text-center align-middle \" 
-          height=\"50\" width=\"50\" valign=\"top\">";
-
-         
-          
-     echo "    <span class=\"  text-$cor\"> $the_day $feriado </span>
-          
-          
-          </td>\n"; 
-         
-         
-         
-          if ($the_day != " ") {
-        
-
-              $the_day++;
-          }
-        
-      } // fim for
-      
-      echo "</tr>\n";  $week_num++;
+                    
+                    echo '</tr>';
+                    $week_num++;
+                    
+                    if ($day_counter > $total_days) {
+                        break;
+                    }
+                }
+                ?>
+            </tbody>
+        </table>
+    </div>
     
-    } //fim while
-
-    
-
-
-
-
-echo '</table><br><br><br>';
-
-
-
-
-
-
-
-
-
-
-
-
-
-echo '<h3 class=" container text-center bg-light text-danger p-3"> Feriados 2021 do Turno <span class="h1 text-warning"> ' . $turno . '</span><br>
- </h3>';
-
-
-
-if($turno == 'b'){
-  echo '
-
-  <span class="h5 text-primary"> Total 15 feriados<br>
-                               3 Folga<br>
-                               6 Manhã<br>
-                               2 Noite<br>
-                               4 Tarde<br>
- </span>
-  
-  <table class="table table-striped text-primary">
-  <thead>
-    <tr>
-      <th class="text-success" scope="col">Feriado</th>
-      <th class="text-success" scope="col">Data</th>
-      <th class="text-success" scope="col">Dia</th>
-      <th class="text-success" scope="col">Turno</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <th scope="row">Ano-Novo</th>
-      <td>1-1</td>
-      <td>Sex</td>
-      <td>Manhã</td>
-    </tr>
-    <tr>
-      <th scope="row">Carnaval</th>
-      <td>16-2</td>
-      <td>Ter</td>
-      <td>Manhã</td>
-    </tr>
-    <tr>
-      <th scope="row">Sexta-Feira Santa</th>
-      <td>2-4</td>
-      <td>Sex</td>
-      <td>Folga</td>
-    </tr>
-    <tr>
-    <th scope="row">Páscoa</th>
-    <td>4-4</td>
-    <td>Dom</td>
-    <td>Manhã</td>
-  </tr>
-  <tr>
-  <th scope="row">Dia da Liberdade</th>
-  <td>25-4</td>
-  <td>Dom</td>
-  <td>Folga</td>
-</tr>
-<tr>
-<th scope="row">Dia do Trabalhador</th>
-<td>1-5</td>
-<td>Sab</td>
-<td>Manhã</td>
-</tr>
-<tr>
-<th scope="row">Corpo de Deus</th>
-<td>3-6</td>
-<td>Qui</td>
-<td>Noite</td>
-</tr>
-<tr>
-<th scope="row">Dia de Portugal</th>
-<td>10-6</td>
-<td>Qui</td>
-<td>Tarde</td>
-</tr>
-<tr>
-<th scope="row">Assunção de Nossa Senhora</th>
-<td>15-8</td>
-<td>Dom</td>
-<td>Folga</td>
-</tr>
-<tr>
-<th scope="row">Dia da cidade Esposende</th>
-<td>19-8</td>
-<td>Qui</td>
-<td>Tarde</td>
-</tr>
-<tr>
-<th scope="row">Implantação da República</th>
-<td>5-10</td>
-<td>Ter</td>
-<td>Tarde</td>
-</tr>
-<tr>
-<th scope="row">Dia de Todos os Santos</th>
-<td>1-11</td>
-<td>Seg</td>
-<td>Tarde</td>
-</tr>
-<tr>
-<th scope="row">Restauração da Independência</th>
-<td>1-12</td>
-<td>Qua</td>
-<td>Manhã</td>
-</tr>
-<tr>
-<th scope="row">Dia da Imaculada Conceição</th>
-<td>8-12</td>
-<td>Qua</td>
-<td>Noite</td>
-</tr>
-<tr>
-<th scope="row">Natal</th>
-<td>25-12</td>
-<td>Sab</td>
-<td>Manhã</td>
-</tr>
-  </tbody>
-</table>
-  
-  
-  
-  
-  ';
- 
-}
-
-
-if($turno == 'c'){
-  echo '
-
-  <span class="h5 text-primary"> Total 15 feriados<br>
-                               5 Folga<br>
-                               1 Manhã<br>
-                               3 Noite<br>
-                               6 Tarde<br>
- </span>
-  
-  <table class="table table-striped text-primary">
-  <thead>
-    <tr>
-      <th class="text-success" scope="col">Feriado</th>
-      <th class="text-success" scope="col">Data</th>
-      <th class="text-success" scope="col">Dia</th>
-      <th class="text-success" scope="col">Turno</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <th scope="row">Ano-Novo</th>
-      <td>1-1</td>
-      <td>Sex</td>
-      <td>Folga</td>
-    </tr>
-    <tr>
-      <th scope="row">Carnaval</th>
-      <td>16-2</td>
-      <td>Ter</td>
-      <td>Tarde</td>
-    </tr>
-    <tr>
-      <th scope="row">Sexta-Feira Santa</th>
-      <td>2-4</td>
-      <td>Sex</td>
-      <td>Tarde</td>
-    </tr>
-    <tr>
-    <th scope="row">Páscoa</th>
-    <td>4-4</td>
-    <td>Dom</td>
-    <td>Tarde</td>
-  </tr>
-  <tr>
-  <th scope="row">Dia da Liberdade</th>
-  <td>25-4</td>
-  <td>Dom</td>
-  <td>Tarde</td>
-</tr>
-<tr>
-<th scope="row">Dia do Trabalhador</th>
-<td>1-5</td>
-<td>Sab</td>
-<td>Folga</td>
-</tr>
-<tr>
-<th scope="row">Corpo de Deus</th>
-<td>3-6</td>
-<td>Qui</td>
-<td>Folga</td>
-</tr>
-<tr>
-<th scope="row">Dia de Portugal</th>
-<td>10-6</td>
-<td>Qui</td>
-<td>Folga</td>
-</tr>
-<tr>
-<th scope="row">Assunção de Nossa Senhora</th>
-<td>15-8</td>
-<td>Dom</td>
-<td>Noite</td>
-</tr>
-<tr>
-<th scope="row">Dia da cidade Esposende</th>
-<td>19-8</td>
-<td>Qui</td>
-<td>Noite</td>
-</tr>
-<tr>
-<th scope="row">Implantação da República</th>
-<td>5-10</td>
-<td>Ter</td>
-<td>Noite</td>
-</tr>
-<tr>
-<th scope="row">Dia de Todos os Santos</th>
-<td>1-11</td>
-<td>Seg</td>
-<td>Folga</td>
-</tr>
-<tr>
-<th scope="row">Restauração da Independência</th>
-<td>1-12</td>
-<td>Qua</td>
-<td>Tarde</td>
-</tr>
-<tr>
-<th scope="row">Dia da Imaculada Conceição</th>
-<td>8-12</td>
-<td>Qua</td>
-<td>Manhã</td>
-</tr>
-<tr>
-<th scope="row">Natal</th>
-<td>25-12</td>
-<td>Sab</td>
-<td>Tarde</td>
-</tr>
-  </tbody>
-</table>
-  
-  
-  
-  
-  ';
- 
-}
-
-
-if($turno == 'd'){
-  echo '
-
-  <span class="h5 text-primary"> Total 15 feriados<br>
-                               4 Folga<br>
-                               3 Manhã<br>
-                               5 Noite<br>
-                               3 Tarde<br>
- </span>
-  
-  <table class="table table-striped text-primary">
-  <thead>
-    <tr>
-      <th class="text-success" scope="col">Feriado</th>
-      <th class="text-success" scope="col">Data</th>
-      <th class="text-success" scope="col">Dia</th>
-      <th class="text-success" scope="col">Turno</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <th scope="row">Ano-Novo</th>
-      <td>1-1</td>
-      <td>Sex</td>
-      <td>Tarde</td>
-    </tr>
-    <tr>
-      <th scope="row">Carnaval</th>
-      <td>16-2</td>
-      <td>Ter</td>
-      <td>Folga</td>
-    </tr>
-    <tr>
-      <th scope="row">Sexta-Feira Santa</th>
-      <td>2-4</td>
-      <td>Sex</td>
-      <td>Noite</td>
-    </tr>
-    <tr>
-    <th scope="row">Páscoa</th>
-    <td>4-4</td>
-    <td>Dom</td>
-    <td>Noite</td>
-  </tr>
-  <tr>
-  <th scope="row">Dia da Liberdade</th>
-  <td>25-4</td>
-  <td>Dom</td>
-  <td>Noite</td>
-</tr>
-<tr>
-<th scope="row">Dia do Trabalhador</th>
-<td>1-5</td>
-<td>Sab</td>
-<td>Tarde</td>
-</tr>
-<tr>
-<th scope="row">Corpo de Deus</th>
-<td>3-6</td>
-<td>Qui</td>
-<td>Manhã</td>
-</tr>
-<tr>
-<th scope="row">Dia de Portugal</th>
-<td>10-6</td>
-<td>Qui</td>
-<td>Noite</td>
-</tr>
-<tr>
-<th scope="row">Assunção de Nossa Senhora</th>
-<td>15-8</td>
-<td>Dom</td>
-<td>Manhã</td>
-</tr>
-<tr>
-<th scope="row">Dia da cidade Esposende</th>
-<td>19-8</td>
-<td>Qui</td>
-<td>Folga</td>
-</tr>
-<tr>
-<th scope="row">Implantação da República</th>
-<td>5-10</td>
-<td>Ter</td>
-<td>Manhã</td>
-</tr>
-<tr>
-<th scope="row">Dia de Todos os Santos</th>
-<td>1-11</td>
-<td>Seg</td>
-<td>Noite</td>
-</tr>
-<tr>
-<th scope="row">Restauração da Independência</th>
-<td>1-12</td>
-<td>Qua</td>
-<td>Folga</td>
-</tr>
-<tr>
-<th scope="row">Dia da Imaculada Conceição</th>
-<td>8-12</td>
-<td>Qua</td>
-<td>Tarde</td>
-</tr>
-<tr>
-<th scope="row">Natal</th>
-<td>25-12</td>
-<td>Sab</td>
-<td>Folga</td>
-</tr>
-  </tbody>
-</table>
-  
-  
-  
-  
-  ';
- 
-}
-
-if($turno == 'a'){
-  echo '
-
-  <span class="h5 text-primary"> Total 15 feriados<br>
-                               3 Folga<br>
-                               5 Manhã<br>
-                               5 Noite<br>
-                               2 Tarde<br>
- </span>
-  
-  <table class="table table-striped text-primary">
-  <thead>
-    <tr>
-      <th class="text-success" scope="col">Feriado</th>
-      <th class="text-success" scope="col">Data</th>
-      <th class="text-success" scope="col">Dia</th>
-      <th class="text-success" scope="col">Turno</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <th scope="row">Ano-Novo</th>
-      <td>1-1</td>
-      <td>Sex</td>
-      <td>Noite</td>
-    </tr>
-    <tr>
-      <th scope="row">Carnaval</th>
-      <td>16-2</td>
-      <td>Ter</td>
-      <td>Noite</td>
-    </tr>
-    <tr>
-      <th scope="row">Sexta-Feira Santa</th>
-      <td>2-4</td>
-      <td>Sex</td>
-      <td>Manhã</td>
-    </tr>
-    <tr>
-    <th scope="row">Páscoa</th>
-    <td>4-4</td>
-    <td>Dom</td>
-    <td>Folga</td>
-  </tr>
-  <tr>
-  <th scope="row">Dia da Liberdade</th>
-  <td>25-4</td>
-  <td>Dom</td>
-  <td>Manhã</td>
-</tr>
-<tr>
-<th scope="row">Dia do Trabalhador</th>
-<td>1-5</td>
-<td>Sab</td>
-<td>Noite</td>
-</tr>
-<tr>
-<th scope="row">Corpo de Deus</th>
-<td>3-6</td>
-<td>Qui</td>
-<td>Tarde</td>
-</tr>
-<tr>
-<th scope="row">Dia de Portugal</th>
-<td>10-6</td>
-<td>Qui</td>
-<td>Manhã</td>
-</tr>
-<tr>
-<th scope="row">Assunção de Nossa Senhora</th>
-<td>15-8</td>
-<td>Dom</td>
-<td>Tarde</td>
-</tr>
-<tr>
-<th scope="row">Dia da cidade Esposende</th>
-<td>19-8</td>
-<td>Qui</td>
-<td>Manhã</td>
-</tr>
-<tr>
-<th scope="row">Implantação da República</th>
-<td>5-10</td>
-<td>Ter</td>
-<td>Folga</td>
-</tr>
-<tr>
-<th scope="row">Dia de Todos os Santos</th>
-<td>1-11</td>
-<td>Seg</td>
-<td>Manhã</td>
-</tr>
-<tr>
-<th scope="row">Restauração da Independência</th>
-<td>1-12</td>
-<td>Qua</td>
-<td>Noite</td>
-</tr>
-<tr>
-<th scope="row">Dia da Imaculada Conceição</th>
-<td>8-12</td>
-<td>Qua</td>
-<td>Folga</td>
-</tr>
-<tr>
-<th scope="row">Natal</th>
-<td>25-12</td>
-<td>Sab</td>
-<td>Noite</td>
-</tr>
-  </tbody>
-</table>
-  
-  
-  
-  
-  ';
- 
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
- }//fim erro
-
-
-
- }//fim do request ?>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<form action="?a=calendario_antigo" method="post">
-<div class=text-center>
-    <p class="text-center h2 text-warning" >Calendário 4 turnos</p>
-
-    <label class="h3 text-primary" for="turnos">Turno: &nbsp</label>
-  <select class="bg-secondary h3 text-warning" name="turnos" id="turnos">
-    <option value="a">A</option>
-    <option value="b">B</option>
-    <option value="c">C</option>
-    <option value="d">D</option>
-  
-  </select>
-<br><br>
-<label class=" h5 text-primary" for="data">Selecione o dia</label><br>
-
-<input  class="bg-secondary h3 text-warning" type="date" id="data" name="data" min="2020-08-01" max="2030-12-31"><br><br>
-
-<button  class="btn btn-primary h5 mr-2"> <i class="fas fa-search-plus h2"></i> &nbsp &nbsp Verificar</button>
-<a href="?a=inicio" class="btn btn-danger h5"> <i class="fas fa-window-close h2"></i></i> &nbsp &nbsp Cancelar</a>
-
+    <!-- Legenda -->
+    <div class="text-center mt-2 pb-2">
+        <small class="text-muted">
+            <i class="fas fa-star text-danger me-1"></i> Feriados
+            <?php if($turno): ?>
+                &nbsp; • &nbsp; Cores mostram o tipo de turno
+            <?php endif; ?>
+        </small>
+    </div>
 </div>
-</form>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+<!-- CONTADOR DE VISITAS DISCRETO -->
+<div class="text-center mt-4 mb-3">
+    <small class="text-muted" style="font-size: 0.8rem; opacity: 0.6;">
+        <i class="fas fa-eye me-1"></i>
+        <?= number_format($total_visitas, 0, '', '.') ?> visitas
+    </small>
+</div>

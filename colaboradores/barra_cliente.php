@@ -74,7 +74,7 @@ if(!isset($_SESSION['a'])){
                             <i class="fas fa-chart-bar fa-lg mr-2"></i> Parâmetros Cobre
                         </a>
                         
-                        <div class="dropdown">
+                        <!-- <div class="dropdown">
                             <a href="#" class="text-dark nav-link d-flex align-items-center dropdown-toggle" id="loginDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> 
                                 ENTRAR
                             </a> 
@@ -117,7 +117,7 @@ if(!isset($_SESSION['a'])){
                                     </div>
                                 </form>
                             </div>
-                        </div>
+                        </div> -->
 
                     <?php endif; ?>
                 </nav>
@@ -185,7 +185,7 @@ if(!isset($_SESSION['a'])){
                                 <hr class="my-3">
 
                                 <!-- Formulário Login Mobile -->
-                                <div class="p-3 bg-light rounded">
+                                <!-- <div class="p-3 bg-light rounded">
                                     <h6 class="mb-3">Entrar</h6>
                                     <form action="?a=login" method="post">
                                         <input type="text"
@@ -218,7 +218,7 @@ if(!isset($_SESSION['a'])){
                                             <i class="fas fa-sign-in-alt mr-2"></i>Entrar
                                         </button>
                                     </form>
-                                </div>
+                                </div> -->
 
                             <?php endif; ?>
                         </div>

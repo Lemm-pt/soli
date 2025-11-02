@@ -99,6 +99,8 @@
        case 'empilhador_listar_nus':          include_once('webgeral/maquinas/empilhador/empilhador_listar_nus.php'); break;
        case 'empilhador_eliminar':            include_once('webgeral/maquinas/empilhador/empilhador_eliminar.php'); break;
        case 'empilhador_eliminar_tudo':       include_once('webgeral/maquinas/empilhador/empilhador_eliminar_tudo.php'); break;
+       case 'cadeado':                        include_once('webgeral/maquinas/empilhador/cadeado.php'); break;
+       case 'login_simplificado':             include_once('webgeral/maquinas/empilhador/login_simplificado.php'); break;
     
 
 

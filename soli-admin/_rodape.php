@@ -20,9 +20,11 @@
    <?php //col-sm-6  para coluna normal col-12 substitui o xs-12 para quando diminuir responsivo faz sobrepor uma coluna encima da outra ?>
     <div class="col-md-6 col-sm-12 col-xs-12  text-center">
       <p>
-         Desenvolvido por: <br> 
+         <!-- Desenvolvido por: <br> 
          <a href="https://www.lemm.pt/index.php"><img class="img-responsive" src="assets/imagens/logo_lemm.png" width="45px" alt="lemm.pt"></a>
-         LEMM.pt &copy; <?php echo date('Y') ?><br>
+         LEMM.pt &copy; <?php /// echo date('Y') ?><br> -->
+
+         <br>
          <a href="mailto:luciano@lemm.pt"> <i class="fas fa-envelope"></i> &nbsp luciano@lemm.pt</a>
          <p>
          <a href="tel:964456930"><i class="fas fa-phone"></i> &nbsp telefone 96 445 69 30</a>
