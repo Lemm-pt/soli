@@ -448,15 +448,14 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && !$erro) {
         }
         ?>
         
-        <!-- Turno A - Alpha -->
+               <!-- Turno A - Alpha -->
         <div class="col-3 col-md-3">
-            <div class="turno-card <?= ($turno == 'a') ? 'selected' : '' ?> <?= get_turno_icon_class($turno_a_rotacao) ?>" data-turno="a">
+            <div class="turno-card <?= ($turno == 'a') ? 'selected' : '' ?> <?= get_turno_icon_class($turno_a_rotacao) ?>" data-turno="a" onclick="selecionarTurno('a')">
                 <div class="turno-icon <?= get_turno_icon_class($turno_a_rotacao) ?>">
                     <i class="fas <?= get_turno_icon($turno_a_rotacao) ?>"></i>
                 </div>
                 <div class="turno-text">
                     <span class="turno-label">A</span>
-                  
                     <div class="turno-status">
                         <span class="status-badge badge <?= get_turno_status_class($turno_a_rotacao) ?>">
                             <?= get_turno_resumo($turno_a_rotacao) ?>
@@ -469,13 +468,12 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && !$erro) {
         
         <!-- Turno B - Beta -->
         <div class="col-3 col-md-3">
-            <div class="turno-card <?= ($turno == 'b') ? 'selected' : '' ?> <?= get_turno_icon_class($turno_b_rotacao) ?>" data-turno="b">
+            <div class="turno-card <?= ($turno == 'b') ? 'selected' : '' ?> <?= get_turno_icon_class($turno_b_rotacao) ?>" data-turno="b" onclick="selecionarTurno('b')">
                 <div class="turno-icon <?= get_turno_icon_class($turno_b_rotacao) ?>">
                     <i class="fas <?= get_turno_icon($turno_b_rotacao) ?>"></i>
                 </div>
                 <div class="turno-text">
                     <span class="turno-label">B</span>
-                    
                     <div class="turno-status">
                         <span class="status-badge badge <?= get_turno_status_class($turno_b_rotacao) ?>">
                             <?= get_turno_resumo($turno_b_rotacao) ?>
@@ -488,7 +486,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && !$erro) {
         
         <!-- Turno C - Charlie -->
         <div class="col-3 col-md-3">
-            <div class="turno-card <?= ($turno == 'c') ? 'selected' : '' ?> <?= get_turno_icon_class($turno_c_rotacao) ?>" data-turno="c">
+            <div class="turno-card <?= ($turno == 'c') ? 'selected' : '' ?> <?= get_turno_icon_class($turno_c_rotacao) ?>" data-turno="c" onclick="selecionarTurno('c')">
                 <div class="turno-icon <?= get_turno_icon_class($turno_c_rotacao) ?>">
                     <i class="fas <?= get_turno_icon($turno_c_rotacao) ?>"></i>
                 </div>
@@ -506,7 +504,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && !$erro) {
         
         <!-- Turno D - Delta -->
         <div class="col-3 col-md-3">
-            <div class="turno-card <?= ($turno == 'd') ? 'selected' : '' ?> <?= get_turno_icon_class($turno_d_rotacao) ?>" data-turno="d">
+            <div class="turno-card <?= ($turno == 'd') ? 'selected' : '' ?> <?= get_turno_icon_class($turno_d_rotacao) ?>" data-turno="d" onclick="selecionarTurno('d')">
                 <div class="turno-icon <?= get_turno_icon_class($turno_d_rotacao) ?>">
                     <i class="fas <?= get_turno_icon($turno_d_rotacao) ?>"></i>
                 </div>
@@ -521,7 +519,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && !$erro) {
                 <input type="radio" name="turnos" value="d" <?= ($turno == 'd') ? 'checked' : '' ?> class="turno-input">
             </div>
         </div>
-    </div>
+        </div>
     
 
 <style>
@@ -667,7 +665,73 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && !$erro) {
 }
 </style>
 
+<script>
+function selecionarTurno(turnoSelecionado) {
+    // Obter o mês atual da URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const mesAtual = urlParams.get('mes') || '<?= date("Y-m") ?>';
+    
+    // Construir nova URL com turno e mês
+    const novaURL = `?a=calendario&mes=${mesAtual}&turno=${turnoSelecionado}#calendario-foco`;
+    
+    // Redirecionar para a mesma página com o turno selecionado
+    window.location.href = novaURL;
+}
 
+// Função para definir um cookie
+function setCookie(name, value, days) {
+    var expires = "";
+    if (days) {
+        var date = new Date();
+        date.setTime(date.getTime() + (days * 24 * 60 * 60 * 1000));
+        expires = "; expires=" + date.toUTCString();
+    }
+    document.cookie = name + "=" + (value || "") + expires + "; path=/";
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const turnoCards = document.querySelectorAll('.turno-card');
+    
+    // Selecionar o card correto baseado no turno atual
+    const urlParams = new URLSearchParams(window.location.search);
+    const turnoUrl = urlParams.get('turno');
+    
+    if (turnoUrl) {
+        turnoCards.forEach(card => {
+            if (card.getAttribute('data-turno') === turnoUrl) {
+                card.classList.add('selected');
+                const radio = card.querySelector('.turno-input');
+                if (radio) radio.checked = true;
+                
+                // Atualizar cookie
+                setCookie('selectedTurno', turnoUrl, 365);
+            } else {
+                card.classList.remove('selected');
+            }
+        });
+    }
+    
+    // Atualizar links de navegação
+    function updateNavigationLinks() {
+        const currentTurno = document.querySelector('.turno-card.selected')?.getAttribute('data-turno');
+        if (currentTurno) {
+            const navLinks = document.querySelectorAll('a[href*="?a=calendario&mes="]');
+            
+            navLinks.forEach(link => {
+                let href = link.href.split('#')[0];
+                // Remover turno existente
+                href = href.replace(/&turno=[^&]*/, '');
+                // Adicionar novo turno
+                const separator = href.includes('?') ? '&' : '?';
+                link.href = href + separator + 'turno=' + currentTurno + '#calendario-foco';
+            });
+        }
+    }
+    
+    // Atualizar links inicialmente
+    updateNavigationLinks();
+});
+</script>
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
