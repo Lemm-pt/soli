@@ -14,7 +14,7 @@
 <div class="row">
 <div class="col-md-6 col-sm-12 col-xs-12  rodape-social text-center">
 
-<div style="font-size: 10px; background-color:black;" class=" rodape text-white p-3">
+<div style="font-size: 10px; background-color:black;" class=" rodape text-white">
       <p>
         
          <a href="mailto:luciano@lemm.pt"> <i class="fas fa-envelope"></i> &nbsp luciano@lemm.pt</a>
@@ -30,8 +30,9 @@
 
 
 <div class="col-md-6 col-sm-12 col-xs-12 text-center">
-    <br><br><small>admin</small><br>
-    <p><a class="text-center h6 text-info" href="https://soli.lemm.pt/soli-admin/index.php">Área reservada</a></p>
+    <a href="?a=politica_privacidade" class="small text-muted">
+    <i class="fas fa-shield-alt me-1"></i> Política de Privacidade
+</a>
 
     <!-- Formulário Login Discreto -->
     <div class="login-discreto">

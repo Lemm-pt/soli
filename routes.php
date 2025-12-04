@@ -77,6 +77,7 @@
        case 'calculakilos':                    include_once('webgeral/calculakilos.php'); break;
        case 'acidentes':                       include_once('webgeral/acidentes.php'); break;
        case 'metros_Tr_9_10':                  include_once('webgeral/metros_Tr_9_10.php'); break;
+       case 'politica_privacidade':            include_once('webgeral/politica_privacidade_calendario.php'); break;
   
 
 

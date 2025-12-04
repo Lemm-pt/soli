@@ -94,10 +94,15 @@ $mes_seguinte = date('Y-m', strtotime($mes_atual . '-01 +1 month'));
 // Adicionar o turno aos links de navegação se estiver disponível
 $url_anterior = "?a=calendario&mes=" . $mes_anterior;
 $url_seguinte = "?a=calendario&mes=" . $mes_seguinte;
+
 if ($turno) {
-    $url_anterior .= "&turno=" . $turno;
-    $url_seguinte .= "&turno=" . $turno;
+    // 1. Adicione o turno primeiro como um parâmetro de query
+    $url_anterior .= "&turno=" . $turno . '#resposta'; 
+    $url_seguinte .= "&turno=" . $turno . '#resposta';
 }
+echo $url_anterior;
+
+// O link final será: ?a=calendario&mes=2025-10&turno=a#calendario-foco
 
 // LÓGICA SIMPLIFICADA PARA CÁLCULO DE TURNOS
 
@@ -271,43 +276,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && !$erro) {
 
 
 <!-- FORMULÁRIO COM NAVEGAÇÃO ENTRE MESES -->
-<form action="?a=calendario#resposta" method="post" class="card shadow-lg border-0 mx-auto my-4" style="max-width: 500px;">
-    <div class="card-body p-3">
-        <h4 class="card-title text-center text-primary mb-3">
-            <i class="fas fa-calendar-alt me-2"></i> Consulta de Turnos
-        </h4>
+<form action="?a=calendario#resposta" method="post" class="card shadow-lg border-0 mx-auto my-1" style="max-width: 500px;">
+    <div class="card-body p-2">
 
-<!-- Navegação entre meses - DESIGN MODERNO -->
-<div class="row mb-4">
-    <div class="col-12">
-        <div class="card border-0 shadow-sm bg-gradient-primary">
-            <div class="card-body py-3">
-                <div class="d-flex justify-content-between align-items-center">
-                    <!-- Mês Anterior -->
-                    <a href="<?= $url_anterior ?>" class="btn btn-light btn-sm px-3 py-2 rounded-pill shadow-sm hover-lift">
-                        <i class="fas fa-chevron-left me-1"></i>
-                        <span class="d-none d-sm-inline">Anterior</span>
-                    </a>
-                    
-                    <!-- Mês Atual -->
-                    <div class="text-center">
-                        <h4 class="text-white mb-0 fw-bold">
-                            <i class="far fa-calendar me-2"></i>
-                            <?= date('F Y', strtotime($mes_atual . '-01')) ?>
-                        </h4>
-                        <small class="text-light h6">Navegação entre meses</small>
-                    </div>
-                    
-                    <!-- Próximo Mês -->
-                    <a href="<?= $url_seguinte ?>" class="btn btn-light btn-sm px-3 py-2 rounded-pill shadow-sm hover-lift">
-                        <span class="d-none d-sm-inline">Próximo</span>
-                        <i class="fas fa-chevron-right ms-1"></i>
-                    </a>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
+
 
 <style>
 .bg-gradient-primary {
@@ -358,12 +330,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && !$erro) {
 
 </style>
 
-<div class="mb-4">
-    <label class="form-label fw-semibold text-primary h5 mb-3 d-block">
-        <i class="fas fa-users-clock me-2"></i>Selecionar Turno:
-    </label>
+<div class="mb-2">
     
-    <div class="row g-3">
+    <div class="row g-1 mb-2">
         <?php
         // CALCULAR TURNOS PARA A DATA ATUAL - VERSÃO CORRIGIDA
         $data_atual = date('Y-m-d');
@@ -458,6 +427,16 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && !$erro) {
             return 'bg-danger text-white';
         }
         
+        // Função para obter classe de cor do ícone baseado no turno
+        function get_turno_icon_class($rotacao) {
+            if (!$rotacao) return '';
+            if (strpos($rotacao, 'Manhã') !== false) return 'manha';
+            if (strpos($rotacao, 'Tarde') !== false) return 'tarde';
+            if (strpos($rotacao, 'Noite') !== false) return 'noite';
+            if (strpos($rotacao, 'Folga') !== false) return 'folga';
+            return '';
+        }
+        
         // Função para obter texto resumido do turno
         function get_turno_resumo($rotacao) {
             if (!$rotacao) return 'Indefinido';
@@ -470,14 +449,14 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && !$erro) {
         ?>
         
         <!-- Turno A - Alpha -->
-        <div class="col-6 col-md-3">
-            <div class="turno-card <?= ($turno == 'a') ? 'selected' : '' ?>" data-turno="a">
-                <div class="turno-icon">
+        <div class="col-3 col-md-3">
+            <div class="turno-card <?= ($turno == 'a') ? 'selected' : '' ?> <?= get_turno_icon_class($turno_a_rotacao) ?>" data-turno="a">
+                <div class="turno-icon <?= get_turno_icon_class($turno_a_rotacao) ?>">
                     <i class="fas <?= get_turno_icon($turno_a_rotacao) ?>"></i>
                 </div>
                 <div class="turno-text">
-                    <span class="turno-label">Turno A</span>
-                    <small class="turno-desc">Equipa Alpha</small>
+                    <span class="turno-label">A</span>
+                  
                     <div class="turno-status">
                         <span class="status-badge badge <?= get_turno_status_class($turno_a_rotacao) ?>">
                             <?= get_turno_resumo($turno_a_rotacao) ?>
@@ -489,14 +468,14 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && !$erro) {
         </div>
         
         <!-- Turno B - Beta -->
-        <div class="col-6 col-md-3">
-            <div class="turno-card <?= ($turno == 'b') ? 'selected' : '' ?>" data-turno="b">
-                <div class="turno-icon">
+        <div class="col-3 col-md-3">
+            <div class="turno-card <?= ($turno == 'b') ? 'selected' : '' ?> <?= get_turno_icon_class($turno_b_rotacao) ?>" data-turno="b">
+                <div class="turno-icon <?= get_turno_icon_class($turno_b_rotacao) ?>">
                     <i class="fas <?= get_turno_icon($turno_b_rotacao) ?>"></i>
                 </div>
                 <div class="turno-text">
-                    <span class="turno-label">Turno B</span>
-                    <small class="turno-desc">Equipa Beta</small>
+                    <span class="turno-label">B</span>
+                    
                     <div class="turno-status">
                         <span class="status-badge badge <?= get_turno_status_class($turno_b_rotacao) ?>">
                             <?= get_turno_resumo($turno_b_rotacao) ?>
@@ -508,14 +487,13 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && !$erro) {
         </div>
         
         <!-- Turno C - Charlie -->
-        <div class="col-6 col-md-3">
-            <div class="turno-card <?= ($turno == 'c') ? 'selected' : '' ?>" data-turno="c">
-                <div class="turno-icon">
+        <div class="col-3 col-md-3">
+            <div class="turno-card <?= ($turno == 'c') ? 'selected' : '' ?> <?= get_turno_icon_class($turno_c_rotacao) ?>" data-turno="c">
+                <div class="turno-icon <?= get_turno_icon_class($turno_c_rotacao) ?>">
                     <i class="fas <?= get_turno_icon($turno_c_rotacao) ?>"></i>
                 </div>
                 <div class="turno-text">
-                    <span class="turno-label">Turno C</span>
-                    <small class="turno-desc">Equipa Charlie</small>
+                    <span class="turno-label">C</span>
                     <div class="turno-status">
                         <span class="status-badge badge <?= get_turno_status_class($turno_c_rotacao) ?>">
                             <?= get_turno_resumo($turno_c_rotacao) ?>
@@ -527,14 +505,13 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && !$erro) {
         </div>
         
         <!-- Turno D - Delta -->
-        <div class="col-6 col-md-3">
-            <div class="turno-card <?= ($turno == 'd') ? 'selected' : '' ?>" data-turno="d">
-                <div class="turno-icon">
+        <div class="col-3 col-md-3">
+            <div class="turno-card <?= ($turno == 'd') ? 'selected' : '' ?> <?= get_turno_icon_class($turno_d_rotacao) ?>" data-turno="d">
+                <div class="turno-icon <?= get_turno_icon_class($turno_d_rotacao) ?>">
                     <i class="fas <?= get_turno_icon($turno_d_rotacao) ?>"></i>
                 </div>
                 <div class="turno-text">
-                    <span class="turno-label">Turno D</span>
-                    <small class="turno-desc">Equipa Delta</small>
+                    <span class="turno-label h1">D</span>
                     <div class="turno-status">
                         <span class="status-badge badge <?= get_turno_status_class($turno_d_rotacao) ?>">
                             <?= get_turno_resumo($turno_d_rotacao) ?>
@@ -546,20 +523,13 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && !$erro) {
         </div>
     </div>
     
-    <div class="text-center mt-3">
-        <span class="badge bg-primary bg-opacity-10 p-2 text-light">
-            <i class="fas fa-calendar-day me-1"></i> Turnos no estado hoje: <?= date('d/m/Y') ?><br><br>
-            <i class="fas fa-mouse-pointer ms-2 me-1"></i> Clica para selecionar qual pretendes verificar
-        </span>
-    </div>
-</div>
 
 <style>
 .turno-card {
     background: white;
     border: 2px solid #e9ecef;
     border-radius: 15px;
-    padding: 15px 10px;
+    padding: 5px 2px;
     text-align: center;
     cursor: pointer;
     transition: all 0.3s ease;
@@ -569,7 +539,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && !$erro) {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    min-height: 140px;
+    min-height: 70px;
 }
 
 .turno-card:hover {
@@ -580,14 +550,27 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && !$erro) {
 
 .turno-card.selected {
     border-color: #007bff;
-    background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
     color: white;
     box-shadow: 0 8px 25px rgba(0, 123, 255, 0.3);
 }
 
+/* CORES DINÂMICAS PARA CARDS SELECIONADOS */
+.turno-card.selected.manha { 
+    background: linear-gradient(135deg, #dfcc94ff 0%, #efe19cff 100%); 
+}
+.turno-card.selected.tarde { 
+    background: linear-gradient(135deg, #6f6b9bff 0%, #9089ddff 100%); 
+}
+.turno-card.selected.noite { 
+    background: linear-gradient(135deg, #b2a8c3ff 0%, #a296b3ff 100%); 
+}
+.turno-card.selected.folga { 
+    background: linear-gradient(135deg, #c3ead0ff 0%, #87bc95ff 100%); 
+}
+
 .turno-icon {
-    font-size: 1.8rem;
-    margin-bottom: 8px;
+    font-size: 1.5rem;
+    margin-bottom: 1px;
     transition: all 0.3s ease;
 }
 
@@ -597,10 +580,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && !$erro) {
 }
 
 .turno-label {
-    font-weight: 600;
-    font-size: 1rem;
+    color: red;
+    font-weight: 900;
+    font-size: 2rem;
     display: block;
-    margin-bottom: 4px;
 }
 
 .turno-desc {
@@ -618,13 +601,13 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && !$erro) {
 }
 
 .turno-status {
-    margin-top: 6px;
+    margin-top: 2px;
 }
 
 .status-badge {
-    padding: 4px 10px;
-    border-radius: 12px;
-    font-size: 0.7rem;
+    padding: 2px 4px;
+    border-radius: 5px;
+    font-size: 0.5rem;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.5px;
@@ -645,30 +628,31 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && !$erro) {
     pointer-events: none;
 }
 
-/* Cores específicas para cada turno baseado no ícone */
-.turno-card[data-turno="a"] .turno-icon { color: #e2c56fff; }
-.turno-card[data-turno="b"] .turno-icon { color: #554ad1ff; }
-.turno-card[data-turno="c"] .turno-icon { color: #837c90; }
-.turno-card[data-turno="d"] .turno-icon { color: #11c61aff; }
+/* CORES DINÂMICAS DOS ÍCONES */
+.turno-icon.manha { color: #e2c56fff; }
+.turno-icon.tarde { color: #554ad1ff; }
+.turno-icon.noite { color: #837c90; }
+.turno-icon.folga { color: #11c61aff; }
 
-.turno-card.selected[data-turno="a"] { background: linear-gradient(135deg, #dfcc94ff 0%, #efe19cff 100%); }
-.turno-card.selected[data-turno="b"] { background: linear-gradient(135deg, #6f6b9bff 0%, #9089ddff 100%); }
-.turno-card.selected[data-turno="c"] { background: linear-gradient(135deg, #b2a8c3ff 0%, #a296b3ff 100%); }
-.turno-card.selected[data-turno="d"] { background: linear-gradient(135deg, #c3ead0ff 0%, #87bc95ff 100%); }
+/* REMOVER AS CORES FIXAS POR TURNO */
+/* .turno-card.selected[data-turno="a"] { background: linear-gradient(135deg, #dfcc94ff 0%, #efe19cff 100%); } */
+/* .turno-card.selected[data-turno="b"] { background: linear-gradient(135deg, #6f6b9bff 0%, #9089ddff 100%); } */
+/* .turno-card.selected[data-turno="c"] { background: linear-gradient(135deg, #b2a8c3ff 0%, #a296b3ff 100%); } */
+/* .turno-card.selected[data-turno="d"] { background: linear-gradient(135deg, #c3ead0ff 0%, #87bc95ff 100%); } */
 
 /* Responsividade */
 @media (max-width: 576px) {
     .turno-card {
         padding: 12px 8px;
-        min-height: 130px;
+        min-height: 100px;
     }
     
     .turno-icon {
-        font-size: 1.5rem;
+        font-size: 1.1rem;
     }
     
     .turno-label {
-        font-size: 0.9rem;
+        font-size: 1.4rem;
     }
     
     .turno-desc {
@@ -677,11 +661,13 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && !$erro) {
     }
     
     .status-badge {
-        font-size: 0.65rem;
-        padding: 3px 8px;
+        font-size: 0.45rem;
+        padding: 1px 4px;
     }
 }
 </style>
+
+
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
@@ -704,127 +690,53 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 });
-</script>
 
 
-
-
-
-
-
-
-
-<div class="mb-4">
-    <div class="card border-0 shadow-sm hover-card" style="cursor: pointer;" onclick="focusDateInput()">
-        <div class="card-body p-4">
-            <div class="row align-items-center">
-                <div class="col-auto">
-                    <div class="bg-primary rounded-circle p-3 text-white">
-                        <i class="fas fa-calendar-check fa-2x"></i>
-                    </div>
-                </div>
-                <div class="col">
-                    <label class="form-label fw-bold text-primary h5 mb-2 d-block">
-                        📅 Data especifica para Consulta
-                    </label>
-                    <div class="input-group">
-                        <input type="date" 
-                               class="form-control form-control-lg border-0 bg-light py-3" 
-                               name="data" 
-                               id="dataInput"
-                               required 
-                               value="<?= $data_inserida ?>"
-                               style="font-size: 1.2rem; font-weight: 600; background: transparent !important;">
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-      <div class="text-center mt-2">
-        <span class="badge bg-primary bg-opacity-10 p-2 text-light">
-            <i class="fas fa-hand-pointer me-1"></i> Clique em qualquer lugar para selecionar data
-        </span>
-    </div>
-</div>
-
-<button type="submit" class="btn btn-primary w-100 py-3 btn-lg shadow-lg hover-lift gradient-btn">
-    <i class="fas fa-search me-2"></i> Consultar Agora
-</button>
-
-<style>
-.hover-card {
-    transition: all 0.3s ease;
-    border: 2px solid transparent;
-    background: linear-gradient(135deg, #33f9ff 0%, #aaffff 100%);
-}
-
-.hover-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 15px 40px rgba(0, 123, 255, 0.15) !important;
-    border-color: #007bff;
-}
-
-.hover-card:active {
-    transform: translateY(-2px);
-}
-
-.gradient-btn {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    border: none;
-    transition: all 0.3s ease;
-}
-
-.gradient-btn:hover {
-    background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
-    transform: translateY(-3px);
-    box-shadow: 0 12px 30px rgba(118, 75, 162, 0.4);
-}
-
-#dataInput {
-    cursor: pointer;
-}
-
-#dataInput:focus {
-    box-shadow: none !important;
-    background: transparent !important;
-}
-</style>
-
-<script>
-function focusDateInput() {
-    const dataInput = document.getElementById('dataInput');
-    dataInput.focus();
+// Forçar atualização dos turnos quando a página carrega
+window.addEventListener('load', function() {
+    console.log("Página carregada - verificando estado dos turnos...");
     
-    // Tentar abrir o date picker nativo
-    if (dataInput.showPicker) {
-        dataInput.showPicker();
-    }
-}
-
-// Adicionar efeito de clique no card
-document.addEventListener('DOMContentLoaded', function() {
-    const card = document.querySelector('.hover-card');
-    const dataInput = document.getElementById('dataInput');
-    
-    card.addEventListener('click', function(e) {
-        if (e.target !== dataInput) {
-            focusDateInput();
-        }
-    });
-    
-    // Feedback visual quando o input está focado
-    dataInput.addEventListener('focus', function() {
-        card.style.borderColor = '#007bff';
-        card.style.boxShadow = '0 0 0 3px rgba(0, 123, 255, 0.1)';
-    });
-    
-    dataInput.addEventListener('blur', function() {
-        card.style.borderColor = 'transparent';
-        card.style.boxShadow = '';
-    });
+    // Fazer uma requisição para a mesma página com um parâmetro de cache busting
+    fetch(window.location.href + '&cache_bust=' + new Date().getTime())
+        .then(response => response.text())
+        .then(html => {
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = html;
+            
+            const novosTurnos = tempDiv.querySelectorAll('.turno-card');
+            const turnosAtuais = document.querySelectorAll('.turno-card');
+            
+            novosTurnos.forEach((novoTurno, index) => {
+                if (index < turnosAtuais.length) {
+                    const turnoAtual = turnosAtuais[index];
+                    
+                    // Atualizar ícone
+                    const novoIcone = novoTurno.querySelector('.turno-icon i');
+                    const iconeAtual = turnoAtual.querySelector('.turno-icon i');
+                    if (novoIcone && iconeAtual) {
+                        iconeAtual.className = novoIcone.className;
+                    }
+                    
+                    // Atualizar badge
+                    const novoBadge = novoTurno.querySelector('.status-badge');
+                    const badgeAtual = turnoAtual.querySelector('.status-badge');
+                    if (novoBadge && badgeAtual) {
+                        badgeAtual.className = novoBadge.className;
+                        badgeAtual.textContent = novoBadge.textContent;
+                    }
+                }
+            });
+        })
+        .catch(error => console.error('Erro ao atualizar turnos:', error));
 });
 </script>
+
+
+
+
+
+
+
 
 
 
@@ -1204,11 +1116,11 @@ document.addEventListener('DOMContentLoaded', function() {
 /* FORMULÁRIO RESPONSIVO */
 @media (max-width: 576px) {
     .card {
-        margin: 10px !important;
+        margin: 1px !important;
     }
     
     .card-body {
-        padding: 15px !important;
+        padding: 5px !important;
     }
 }
 </style>
@@ -1222,7 +1134,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <?php if(isset($mostrar_resultado) && $mostrar_resultado): ?>
     <!-- RESULTADO DA CONSULTA -->
     <div id="resposta" class="card result-card text-white text-center shadow-lg border-0 mb-4 mx-auto">
-        <div class="card-body py-4">
+        <div class="card-body py-2">
             <?php
             $icones = [
                 'Manhã' => 'fa-sun',
@@ -1245,19 +1157,166 @@ document.addEventListener('DOMContentLoaded', function() {
     </div>
 <?php endif; ?>
 
-<!-- Legenda Completa -->
-<div class="row justify-content-center  mb-2 mt-3">
-    <div class="col-12">
-        <!-- Título -->
-        <div class="text-center mb-2">
-            <span class="legend-item d-inline-block px-4 py-2" 
-                style="background: aquamarine; 
-                color: #000; border: 1px solid #e7cd0cff; border-radius: 10px;">
-                As cores mostram o turno para cada dia</span>
+
+
+
+
+<?php
+
+$mes_nome = date('F Y', strtotime($mes_atual . '-01'));
+$mes_nome = strtr($mes_nome, [
+    'January' => 'Janeiro', 'February' => 'Fevereiro', 'March' => 'Março',
+    'April' => 'Abril', 'May' => 'Maio', 'June' => 'Junho', 'July' => 'Julho',
+    'August' => 'Agosto', 'September' => 'Setembro', 'October' => 'Outubro',
+    'November' => 'Novembro', 'December' => 'Dezembro'
+]);
+
+$this_year = substr($mes_atual, 0, 4);
+$this_month = substr($mes_atual, 5, 2);
+$dia_atual_consulta = (int)substr($data_inserida, 8, 2);
+
+// Obter feriados para o ano atual
+$feriados = get_feriados_portugal($this_year);
+$nomes_feriados = get_nomes_feriados($this_year);
+?>
+
+<div class="calendar-modern mx-auto mb-4" id="calendario-foco">
+    
+    <div class="calendar-header bg-gradient-primary rounded-top p-3 d-flex flex-column align-items-center">
+        
+        <div class="d-flex justify-content-between align-items-center w-100 mb-2">
+            
+            <a href="<?= $url_anterior ?>" class="btn btn-light btn-sm px-3 py-2 rounded-pill shadow-sm hover-lift me-2">
+                <i class="fas fa-chevron-left me-1"></i>
+                <span class="d-none d-sm-inline">Anterior</span>
+            </a>
+            
+            <div class="text-center flex-grow-1">
+                <h4 class="text-white mb-0 fw-bold">
+                   <div class="text-center">
+                      <?php if($turno): ?>
+                        
+                        <span class="badge bg-danger text-light"><?= strtoupper($turno) ?></span> 
+                   
+              
+                      <?php else: ?>
+                <p class="mb-0 mt-2 opacity-75 text-white">Selecione um turno para ver os horários</p>
+            <?php endif; ?>
+        </div>
+                    <?= $mes_nome ?> 
+                </h4>
+            </div>
+            
+            <a href="<?= $url_seguinte ?>" class="btn btn-light btn-sm px-3 py-2 rounded-pill shadow-sm hover-lift ms-2">
+                <span class="d-none d-sm-inline">Próximo</span>
+                <i class="fas fa-chevron-right ms-1"></i>
+            </a>
+            
         </div>
         
+       
+    </div>
+    
+    <div class="table-responsive">
+        <table class="table table-bordered mb-0 calendar-table">
+            <thead class="table-light">
+                <tr>
+                    <th class="text-center">Dom</th>
+                    <th class="text-center">Seg</th>
+                    <th class="text-center">Ter</th>
+                    <th class="text-center">Qua</th>
+                    <th class="text-center">Qui</th>
+                    <th class="text-center">Sex</th>
+                    <th class="text-center">Sab</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php
+                $first_day = date("w", strtotime($mes_atual . '-01'));
+                $total_days = date("t", strtotime($mes_atual . '-01'));
+                
+                $day_counter = 1;
+                $week_num = 1;
+
+                while ($week_num <= 6) {
+                    echo '<tr>';
+                    
+                    for ($i = 0; $i <= 6; $i++) {
+                        $display_day = " ";
+                        $css_classes = "calendar-day text-center align-middle";
+                        $is_feriado = false;
+                        $feriado_nome = '';
+                        $feriado_tipo = '';
+                        
+                        if ($week_num == 1 && $i < $first_day) {
+                            echo "<td class='calendar-empty calendar-day'></td>";
+                        } elseif ($day_counter <= $total_days) {
+                            $display_day = $day_counter;
+                            $date_for_check = "{$this_year}-{$this_month}-" . str_pad($display_day, 2, '0', STR_PAD_LEFT);
+                            
+                            if (in_array($date_for_check, $feriados)) {
+                                $is_feriado = true;
+                                $feriado_info = $nomes_feriados[$date_for_check] ?? ['nome' => 'Feriado', 'tipo' => 'Desconhecido'];
+                                $feriado_nome = $feriado_info['nome'];
+                                $feriado_tipo = $feriado_info['tipo'];
+                                $css_classes .= " day-feriado";
+                            }
+                            
+                            $day_status = get_day_status_simplificado($date_for_check, $turno, $inicios_turnos, $estrutura_ciclo);
+                            
+                            if ($turno && !$is_feriado) {
+                                $css_classes .= " " . $day_status['class'];
+                            }
+                            
+                            if (isset($mostrar_resultado) && $mostrar_resultado && (int)$display_day === $dia_atual_consulta) {
+                                $css_classes = 'calendar-day text-center align-middle day-current';
+                            }
+                            
+                            $title = $is_feriado ? $feriado_nome . ' (' . $feriado_tipo . ')' : $day_status['status'];
+                            
+                            echo "<td class='{$css_classes}' title='{$title}'>";
+                            
+                            echo "<span class='day-number'>{$display_day}</span>";
+                            
+                            if ($is_feriado) {
+                                echo '<div class="feriado-info">';
+                                echo '<div class="feriado-icon" title="' . $feriado_nome . ' - ' . $feriado_tipo . '">';
+                                echo '<i class="fas fa-star"></i>';
+                                echo '</div>';
+                                echo '<div class="feriado-nome d-none d-md-block" style="font-size: 0.6rem; margin-top: 2px;">';
+                                echo substr($feriado_nome, 0, 12) . (strlen($feriado_nome) > 12 ? '...' : '');
+                                echo '</div>';
+                                echo '</div>';
+                            }
+                            
+                            echo "</td>";
+                            
+                            $day_counter++;
+                        } else {
+                            echo "<td class='calendar-empty calendar-day'></td>";
+                        }
+                    }
+                    
+                    echo '</tr>';
+                    $week_num++;
+                    
+                    if ($day_counter > $total_days) {
+                        break;
+                    }
+                }
+                ?>
+            </tbody>
+        </table>
+    </div>
+    
+</div>
+
+<!-- Legenda Completa -->
+<div class="row justify-content-center  mb-1">
+    <div class="col-12">
+        
         <!-- Itens da legenda -->
-        <div class="d-flex flex-wrap justify-content-center gap-2 mb-3">
+        <div class="d-flex flex-wrap justify-content-center gap-2 mb-1">
             <span class="legend-item bg-success text-white m-1 px-3 py-2">Folga</span>
             <span class="legend-item bg-warning text-dark m-1 px-3 py-2">Manhã</span>
             <span class="legend-item bg-primary text-white m-1 px-3 py-2">Tarde</span>
@@ -1271,6 +1330,7 @@ document.addEventListener('DOMContentLoaded', function() {
        
     </div>
 </div>
+
 
 <style>
 .legend-item {
@@ -1332,176 +1392,106 @@ document.addEventListener('DOMContentLoaded', function() {
 
 
 
-<?php
 
-$mes_nome = date('F Y', strtotime($mes_atual . '-01'));
-$mes_nome = strtr($mes_nome, [
-    'January' => 'Janeiro', 'February' => 'Fevereiro', 'March' => 'Março',
-    'April' => 'Abril', 'May' => 'Maio', 'June' => 'Junho', 'July' => 'Julho',
-    'August' => 'Agosto', 'September' => 'Setembro', 'October' => 'Outubro',
-    'November' => 'Novembro', 'December' => 'Dezembro'
-]);
-
-$this_year = substr($mes_atual, 0, 4);
-$this_month = substr($mes_atual, 5, 2);
-$dia_atual_consulta = (int)substr($data_inserida, 8, 2);
-
-// Obter feriados para o ano atual
-$feriados = get_feriados_portugal($this_year);
-$nomes_feriados = get_nomes_feriados($this_year);
-?>
-
-<div class="calendar-modern mx-auto mb-4">
-    <div class="calendar-header text-center">
-        <h3 class="mb-0">
-            <i class="far fa-calendar-alt me-2"></i>
-            <?= $mes_nome ?>
-        </h3>
-        <?php if($turno): ?>
-            <p class="mb-0 mt-2 opacity-75 h4">Turno <?= strtoupper($turno) ?> selecionado</p>
-        <?php else: ?>
-            <p class="mb-0 mt-2 opacity-75">Selecione um turno para ver os horários</p>
-        <?php endif; ?>
+<div class="search-container">
+    <div class="date-field" onclick="focusDateInput()">
+        <i class="fas fa-calendar"></i>
+        <input type="date" name="data" id="dataInput" required value="<?= $data_inserida ?>">
     </div>
-    
-    <div class="table-responsive">
-        <table class="table table-bordered mb-0 calendar-table">
-            <thead class="table-light">
-                <tr>
-                    <th class="text-center">Dom</th>
-                    <th class="text-center">Seg</th>
-                    <th class="text-center">Ter</th>
-                    <th class="text-center">Qua</th>
-                    <th class="text-center">Qui</th>
-                    <th class="text-center">Sex</th>
-                    <th class="text-center">Sab</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php
-                $first_day = date("w", strtotime($mes_atual . '-01'));
-                $total_days = date("t", strtotime($mes_atual . '-01'));
-                
-                $day_counter = 1;
-                $week_num = 1;
-
-                while ($week_num <= 6) {
-                    echo '<tr>';
-                    
-                    for ($i = 0; $i <= 6; $i++) {
-                        $display_day = " ";
-                        $css_classes = "calendar-day text-center align-middle";
-                        $is_feriado = false;
-                        $feriado_nome = '';
-                        $feriado_tipo = '';
-                        
-                        if ($week_num == 1 && $i < $first_day) {
-                            // Célula vazia antes do primeiro dia
-                            echo "<td class='calendar-empty calendar-day'></td>";
-                        } elseif ($day_counter <= $total_days) {
-                            $display_day = $day_counter;
-                            $date_for_check = "{$this_year}-{$this_month}-" . str_pad($display_day, 2, '0', STR_PAD_LEFT);
-                            
-                            // Verificar se é feriado
-                            if (in_array($date_for_check, $feriados)) {
-                                $is_feriado = true;
-                                $feriado_info = $nomes_feriados[$date_for_check] ?? ['nome' => 'Feriado', 'tipo' => 'Desconhecido'];
-                                $feriado_nome = $feriado_info['nome'];
-                                $feriado_tipo = $feriado_info['tipo'];
-                                $css_classes .= " day-feriado";
-                            }
-                            
-                            // Obter status do dia usando a lógica simplificada
-                            $day_status = get_day_status_simplificado($date_for_check, $turno, $inicios_turnos, $estrutura_ciclo);
-                            
-                            if ($turno && !$is_feriado) {
-                                $css_classes .= " " . $day_status['class'];
-                            }
-                            
-                            // Destacar o dia que foi consultado (se houver consulta)
-                            if (isset($mostrar_resultado) && $mostrar_resultado && (int)$display_day === $dia_atual_consulta) {
-                                $css_classes = 'calendar-day text-center align-middle day-current';
-                            }
-                            
-                            $title = '';
-                            if ($is_feriado) {
-                                $title = $feriado_nome . ' (' . $feriado_tipo . ')';
-                            } else {
-                                $title = $day_status['status'];
-                            }
-                            
-                            echo "<td class='{$css_classes}' title='{$title}'>";
-                            
-                            // Número do dia
-                            echo "<span class='day-number'>{$display_day}</span>";
-                            
-                            // Ícone e informações do feriado
-                            if ($is_feriado) {
-                                echo '<div class="feriado-info">';
-                                echo '<div class="feriado-icon" title="' . $feriado_nome . ' - ' . $feriado_tipo . '">';
-                                echo '<i class="fas fa-star"></i>';
-                                echo '</div>';
-                                // Mostrar nome abreviado do feriado em telas maiores
-                                echo '<div class="feriado-nome d-none d-md-block" style="font-size: 0.6rem; margin-top: 2px;">';
-                                echo substr($feriado_nome, 0, 12) . (strlen($feriado_nome) > 12 ? '...' : '');
-                                echo '</div>';
-                                echo '</div>';
-                            }
-                            
-                            echo "</td>";
-                            
-                            $day_counter++;
-                        } else {
-                            // Célula vazia depois do último dia
-                            echo "<td class='calendar-empty calendar-day'></td>";
-                        }
-                    }
-                    
-                    echo '</tr>';
-                    $week_num++;
-                    
-                    if ($day_counter > $total_days) {
-                        break;
-                    }
-                }
-                ?>
-            </tbody>
-        </table>
-    </div>
-    
-   <!-- Legenda melhorada -->
-    <div class="text-center mt-2 pb-2">
-        <small class="text-muted">
-            <i class="fas fa-star text-danger me-1"></i> Feriados
-            <?php if($turno): ?>
-                &nbsp; • &nbsp; Cores mostram o tipo de turno
-            <?php endif; ?>
-        </small>
-    </div>
-
-     <!-- Legenda dos Feriados -->
-        <div class="d-flex flex-wrap justify-content-center gap-2">
-            <span class="legend-item m-1 px-3 py-2" 
-                style="background: linear-gradient(135deg, #ff9999 0%, #ff6666 100%); 
-                color: #fff; border: 1px solid #dc3545;">
-                <i class="fas fa-star me-1"></i>Feriado Nacional
-            </span>
-            <span class="legend-item m-1 px-3 py-2" 
-                style="background: linear-gradient(135deg, #99ccff 0%, #6699ff 100%); 
-                color: #fff; border: 1px solid #007bff;">
-                <i class="fas fa-star me-1"></i>Feriado Religioso
-            </span>
-            <span class="legend-item m-1 px-3 py-2" 
-                style="background: linear-gradient(135deg, #99ff99 0%, #66cc66 100%); 
-                color: #fff; border: 1px solid #28a745;">
-                <i class="fas fa-star me-1"></i>Feriado Municipal
-            </span>
-        </div>
+    <button type="submit" class="search-btn">
+        <i class="fas fa-search"></i>
+    </button>
 </div>
+
+<style>
+.search-container {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.date-field {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 0.375rem;
+    cursor: pointer;
+}
+
+.date-field i {
+    color: #6c757d;
+    font-size: 0.9rem;
+}
+
+.date-field input {
+    border: none;
+    background: transparent;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    flex: 1;
+}
+
+.date-field input:focus {
+    outline: none;
+}
+
+.search-btn {
+    background: #007bff;
+    color: white;
+    border: none;
+    border-radius: 0.375rem;
+    padding: 0.5rem 1rem;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.search-btn:hover {
+    background: #0056b3;
+}
+</style>
+<script>
+function focusDateInput() {
+    const dataInput = document.getElementById('dataInput');
+    dataInput.focus();
     
+    // Tentar abrir o date picker nativo
+    if (dataInput.showPicker) {
+        dataInput.showPicker();
+    }
+}
+
+// Adicionar efeito de clique no card
+document.addEventListener('DOMContentLoaded', function() {
+    const card = document.querySelector('.hover-card');
+    const dataInput = document.getElementById('dataInput');
+    
+    card.addEventListener('click', function(e) {
+        if (e.target !== dataInput) {
+            focusDateInput();
+        }
+    });
+    
+    // Feedback visual quando o input está focado
+    dataInput.addEventListener('focus', function() {
+        card.style.borderColor = '#007bff';
+        card.style.boxShadow = '0 0 0 3px rgba(0, 123, 255, 0.1)';
+    });
+    
+    dataInput.addEventListener('blur', function() {
+        card.style.borderColor = 'transparent';
+        card.style.boxShadow = '';
+    });
+});
+</script>
 
 
-<!-- LISTA DE FERIADOS DO MÊS -->
+    
+  <!-- LISTA DE FERIADOS DO MÊS -->
 <?php
 $feriados_do_mes = array_filter($feriados, function($data) use ($mes_atual) {
     return strpos($data, $mes_atual) === 0;
@@ -1514,7 +1504,7 @@ if (!empty($feriados_do_mes)): ?>
             <i class="fas fa-gift me-2"></i>Feriados de <?= $mes_nome ?>
         </h5>
     </div>
-    <div class="card-body p-3">
+    <div class="card-body p-1">
         <div class="row">
             <?php foreach ($feriados_do_mes as $feriado): ?>
                 <?php 
@@ -1542,11 +1532,3 @@ if (!empty($feriados_do_mes)): ?>
     </div>
 </div>
 <?php endif; ?>
-
-<!-- CONTADOR DE VISITAS DISCRETO -->
-<div class="text-center mt-4 mb-3">
-    <small class="text-muted" style="font-size: 0.8rem; opacity: 0.6;">
-        <i class="fas fa-eye me-1"></i>
-        <?= number_format($total_visitas, 0, '', '.') ?> visitas
-    </small>
-</div>

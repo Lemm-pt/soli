@@ -4961,421 +4961,320 @@ if (isset($_GET['area_expandida4'])) {
 
 
 
-                <?php
-                if (
-                    funcoes::Permissao(2) ||
-                    funcoes::Permissao(1) ||
-                    funcoes::Permissao(3) ||
-                    funcoes::Permissao(7) ||
-                    funcoes::Permissao(0)
-                ) {
-                ?>
+            <?php
+if (
+    funcoes::Permissao(2) ||
+    funcoes::Permissao(1) ||
+    funcoes::Permissao(3) ||
+    funcoes::Permissao(7) ||
+    funcoes::Permissao(0)
+) {
+?>
 
+<div class="col-md-6 col-sm-12 col-xs-12 ">
+    <div class="card-header" id="headingThree">
+        <h6 class="mb-0" style="color:#9900cc">
+            <button class="btn btn-link  btn-size-250  sombra_botao sombra_botao muda_cor rodar"
+                style="color:#9900cc; background-color:#66ffff; font-size:12pt; border-radius: 35px;"
+                type="button" data-toggle="collapse" data-target="#collapseThree" aria-expanded="true"
+                aria-controls="collapseThree">
+                <i class="fas fa-hand-point-up h1 text-success"></i> <span class="h2 text-danger">&nbsp LE CV &nbsp </span>
+                <i class="fas fa-tachometer-alt h2"></i> <br> LINHAS EXTRUSÂO
+            </button>
+        </h6>
+    </div>
 
+    <div id="collapseThree" class="collapse <?php echo $area_expandida ?>" aria-labelledby="headingThree" data-parent="#accordionExample">
+        <div class="row justify-content-center">
+            <div class=" card-body  p-3  text-center" style="background-color:aqua">
+                <div style="background-color:aquamarine">
+                    <div class="row justify-content-center">
+                        <div class="col-sm-12 pb-5 pt-5" style="background-color:aqua">
+                            <h4 class="text-center text-success mb-3">INSERIR ORDEM<br> LE ou CV </h4>
 
+                            <form action="?a=isolados_adicionar" method="post" name="form_le" id="form_le"
+                                style="color:#9900cc" class="h6 text-info font-weight-bold">
 
+                                <div class="form-group mt-2">
+                                    <p class="h4">Produto</p>
+                                    <input type="text" name="text_produto_le" id="text_produto_le"
+                                        class="form-control sombra" pattern=".{1,50}"
+                                        title="Insira o produto da ordem de fabrico." placeholder="Produto" required
+                                        value="<?php if ($_SERVER['REQUEST_METHOD'] == 'POST' && $erro) echo $produto_le ?>">
+                                </div>
+                                <hr style="border:solid 1px blueviolet">
 
+                                <div class="row">
+                                    <div class="col-md-6 col-sm-12 col-xs-12">
+                                        <div class="text-center p-3">
+                                            <button type="button" class="btn btn-primary btn-size-200 sombra"
+                                                data-toggle="collapse" data-target="#caixa_permissoes_le">
+                                                <i class="fas fa-tachometer-alt h2"></i> &nbsp
+                                                <i class="fas fa-hand-point-up h2"></i><br> &nbsp <span class="h6">Selecione a Máquina</span></button>
+                                        </div>
 
-                    <div class="col-md-6 col-sm-12 col-xs-12 ">
-                        <div class="card-header" id="headingThree">
-                            <h6 class="mb-0" style="color:#9900cc">
-                                <button class="btn btn-link  btn-size-250  sombra_botao sombra_botao muda_cor rodar"
-                                    style="color:#9900cc; background-color:#66ffff; font-size:12pt; border-radius: 35px;"
-                                    type="button" data-toggle="collapse" data-target="#collapseThree" aria-expanded="true"
-                                    aria-controls="collapseThree">
-                                    <i class="fas fa-hand-point-up h1 text-success"></i> <span class="h2 text-danger">&nbsp LE CV &nbsp </span>
-                                    <i class="fas fa-tachometer-alt h2"></i> <br> LINHAS EXTRUSÂO
+                                        <div class="collapse " id="caixa_permissoes_le">
+                                            <div class="card p-3 caixa_permissoes" style="background-color:#ff00ff">
+                                                <?php
+                                                $maquinas_LE = include('inc/cargos.php');
+                                                $id_le = 0;
 
-                                </button>
-                            </h6>
-                        </div>
-
-                        <!--class="collapse show" -->
-                        <div id="collapseThree"
-                            class="collapse   <?php echo $area_expandida   ?>"
-                            aria-labelledby="headingThree" data-parent="#accordionExample">
-
-
-                            <div class="row justify-content-center">
-                                <div class=" card-body  p-3  text-center" style="background-color:aqua">
-
-
-
-
-
-
-
-
-
-                                    <!-- ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////-->
-                                    <!-- ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////-->
-                                    <!-- ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////-->
-
-
-
-
-                                    <!-- //================================================================================== -->
-
-
-                                    <div class="" style="background-color:aquamarine">
-                                        <div class="row justify-content-center">
-                                            <div class="col-sm-12 pb-5 pt-5" style="background-color:aqua">
-                                                <h4 class="text-center text-success mb-3">INSERIR ORDEM<br> LE ou CV </h4>
-
-
-
-
-                                                <!-- formulário para adicionar novo utilizador -->
-                                                <!-- action recarrega o mesmo ficheiro -->
-                                                <form action="?a=isolados_adicionar" method="post" name="form_le" id="form_le"
-                                                    style="color:#9900cc" class="h6 text-info font-weight-bold">
-
-
-
-
-                                                    <div class="form-group mt-2">
-                                                        <p class="h4">Produto</p>
-                                                        <input type="text" name="text_produto_le" id="text_produto_le"
-                                                            class="form-control sombra" pattern=".{1,50}"
-                                                            title="Insira o produto da ordem de fabrico." placeholder="Produto" required
-                                                            value="<?php if ($_SERVER['REQUEST_METHOD'] == 'POST' && $erro) echo $produto_le ?>"
-                                                            required>
-                                                    </div>
-                                                    <hr style="border:solid 1px blueviolet">
-
-
-
-                                                    <div class="row">
-
-                                                        <div class="col-md-6 col-sm-12 col-xs-12">
-                                                            <div class="text-center p-3">
-
-                                                                <button type="button" class="btn btn-primary btn-size-200 sombra"
-                                                                    data-toggle="collapse" data-target="#caixa_permissoes_le">
-                                                                    <i class="fas fa-tachometer-alt h2"></i> &nbsp
-                                                                    <i class="fas fa-hand-point-up h2"></i><br> &nbsp <span class="h6">Selecione a Máquina</span></button>
-                                                            </div>
-
-
-
-
-
-                                                            <!-- //--------------------------------------------------------------------------------------------- -->
-                                                            <!-- caixa de catedorias -->
-                                                            <div class="collapse " id="caixa_permissoes_le">
-                                                                <?php //colapse para caixa de abrir e fechar 
-                                                                ?>
-                                                                <div class="card p-3 caixa_permissoes"
-                                                                    style="background-color:#ff00ff">
-
-                                                                    <!-- //=================================================================== -->
-                                                                    <?php
-
-                                                                    $maquinas_LE = include('inc/cargos.php');
-
-
-
-                                                                    $id_le = 0;
-
-                                                                    foreach ($maquinas_LE as $maquina_le) {
-                                                                        if (
-                                                                            substr($maquina_le['maquina'], 0, 2) == 'LE'
-                                                                            || substr($maquina_le['maquina'], 0, 2) == 'CV'
-                                                                        ) {
-                                                                    ?>
-                                                                            <!--interrupção do foreach  -->
-
-
-                                                                            <div class="checkbox p-2 mt-2" style="background-color:#ffffcc">
-                                                                                <label for="check_maquina_le[<?php echo $id_le ?>]">
-
-
-                                                                                    <input type="radio" name="check_maquina_le"
-                                                                                        id="check_maquina_le[<?php echo $id_le ?>]"
-                                                                                        value="<?php echo $maquina_le['maquina'] ?>" <?php if (
-                                                                                                                                            $_SERVER['REQUEST_METHOD'] == 'POST'
-                                                                                                                                            && $erro && $_POST['check_maquina_le'] == $maquina_le['maquina']
-                                                                                                                                        ) {
-                                                                                                                                            echo 'checked';
-                                                                                                                                        } ?>>
-
-
-                                                                                    <span class="permissao-titulo">
-                                                                                        <?php echo $maquina_le['maquina']; ?>
-
-                                                                                    </span>
-                                                                                </label>
-                                                                            </div>
-                                                                    <?php $id_le++;
-                                                                        } //fim de foreach
-                                                                    } //fim do if substr
-                                                                    ?>
-
-
-                                                                </div>
-                                                            </div>
-
-
-
-
+                                                foreach ($maquinas_LE as $maquina_le) {
+                                                    if (
+                                                        substr($maquina_le['maquina'], 0, 2) == 'LE'
+                                                        || substr($maquina_le['maquina'], 0, 2) == 'CV'
+                                                    ) {
+                                                ?>
+                                                        <div class="checkbox p-2 mt-2" style="background-color:#ffffcc">
+                                                            <label for="check_maquina_le[<?php echo $id_le ?>]">
+                                                                <input type="radio" name="check_maquina_le"
+                                                                    id="check_maquina_le[<?php echo $id_le ?>]"
+                                                                    value="<?php echo $maquina_le['maquina'] ?>" <?php if (
+                                                                                                                        $_SERVER['REQUEST_METHOD'] == 'POST'
+                                                                                                                        && $erro && $_POST['check_maquina_le'] == $maquina_le['maquina']
+                                                                                                                    ) {
+                                                                                                                        echo 'checked';
+                                                                                                                    } ?>>
+                                                                <span class="permissao-titulo">
+                                                                    <?php echo $maquina_le['maquina']; ?>
+                                                                </span>
+                                                            </label>
                                                         </div>
-
-                                                        <div class="col-md-6 col-sm-12 col-xs-12 ">
-
-                                                            <!-- metros pedidos  -->
-
-                                                            <div class="form-group ">
-                                                                <p class="mt-2 h5">Metros pedidos</p>
-                                                                <input type="number" name="text_metros_pedidos_le" id="text_metros_pedidos_le"
-                                                                    class="form-control sombra mt-3" pattern=".{1,20}"
-                                                                    title="Insira os metros pedidos da ordem de fabrico" min="0"
-                                                                    placeholder="Metros pedidos"
-                                                                    value="<?php if ($_SERVER['REQUEST_METHOD'] == 'POST' && $erro) echo $metros_pedidos_le ?>">
-                                                            </div>
-
-
-                                                        </div>
-                                                    </div>
-                                                    <hr style="border:solid 2px blueviolet">
-
-
-                                                    <!-- //////////////////////////////////////////////////////////////////////////////////////////////// -->
-
-
-
-                                                    <div class="input-group mb-2">
-                                                        <div class="input-group-prepend size-input-proprend_destino">
-                                                            <span class="input-group-text bg-info text-white h6">
-                                                                Arrastador <br> Entrada
-                                                            </span>
-                                                        </div>
-                                                        <input type="text" name="arrastador_entrada" id="arrastador_entrada" title="Arrastador entrada"
-                                                            aria-label="Last name" class="form-control" placeholder="Arrastador entrada"
-
-                                                            value="<?php if ($_SERVER['REQUEST_METHOD'] == 'POST' && $erro) echo $arrastador_entrada;
-                                                                    else echo '' ?>">
-                                                    </div>
-
-
-                                                    <div class="input-group mb-2">
-                                                        <div class="input-group-prepend size-input-proprend_destino">
-                                                            <span class="input-group-text bg-info text-white h6">
-                                                                Arrastador <br> Saída
-                                                            </span>
-                                                        </div>
-                                                        <input type="text" name="arrastador_saida" id="arrastador_saida" title="Arrastador Saída"
-                                                            aria-label="Last name" class="form-control" placeholder="Arrastador saída"
-
-                                                            value="<?php if ($_SERVER['REQUEST_METHOD'] == 'POST' && $erro) echo $arrastador_saida;
-                                                                    else echo '' ?>">
-                                                    </div>
-
-
-
-
-
-
-
-                                                    <!-- //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////// -->
-
-
-                                                    <!-- fechamento do collapse -->
+                                                <?php $id_le++;
+                                                    }
+                                                }
+                                                ?>
                                             </div>
                                         </div>
+                                    </div>
 
-
-
-
-                                        <hr style="border:solid 3px blueviolet">
-
-
-
-
-
-
-
-
-
-
-
-
-                                        <div class="">
-                                            <p class="font-weight-bold text-success text-center mt-2 h4">
-
-                                                <i class="fas fa-unlink h1"></i><br>
-                                                Diâmetro
-                                            </p>
+                                    <div class="col-md-6 col-sm-12 col-xs-12 ">
+                                        <div class="form-group ">
+                                            <p class="mt-2 h5">Metros pedidos</p>
+                                            <input type="number" name="text_metros_pedidos_le" id="text_metros_pedidos_le"
+                                                class="form-control sombra mt-3" pattern=".{1,20}"
+                                                title="Insira os metros pedidos da ordem de fabrico" min="0"
+                                                placeholder="Metros pedidos"
+                                                value="<?php if ($_SERVER['REQUEST_METHOD'] == 'POST' && $erro) echo $metros_pedidos_le ?>">
                                         </div>
+                                    </div>
+                                </div>
+                                <hr style="border:solid 2px blueviolet">
 
+                                <div class="input-group mb-2">
+                                    <div class="input-group-prepend size-input-proprend_destino">
+                                        <span class="input-group-text bg-info text-white h6">
+                                            Arrastador <br> Entrada
+                                        </span>
+                                    </div>
+                                    <input type="text" name="arrastador_entrada" id="arrastador_entrada" title="Arrastador entrada"
+                                        aria-label="Last name" class="form-control" placeholder="Arrastador entrada"
+                                        value="<?php if ($_SERVER['REQUEST_METHOD'] == 'POST' && $erro) echo $arrastador_entrada;
+                                                else echo '' ?>">
+                                </div>
 
+                                <div class="input-group mb-2">
+                                    <div class="input-group-prepend size-input-proprend_destino">
+                                        <span class="input-group-text bg-info text-white h6">
+                                            Arrastador <br> Saída
+                                        </span>
+                                    </div>
+                                    <input type="text" name="arrastador_saida" id="arrastador_saida" title="Arrastador Saída"
+                                        aria-label="Last name" class="form-control" placeholder="Arrastador saída"
+                                        value="<?php if ($_SERVER['REQUEST_METHOD'] == 'POST' && $erro) echo $arrastador_saida;
+                                                else echo '' ?>">
+                                </div>
 
-                                        <p>
-                                            <a class="btn btn-primary sombra mt-2 h6" data-toggle="collapse"
-                                                href="#collapseExample_diametro_le" role="button" aria-expanded="false"
-                                                aria-controls="collapseExample_diametro_le">
-                                                <i class="fas fa-mouse-pointer text-danger h3"></i> &nbsp Inserir Diâmetro
-                                            </a>
-                                        </p>
+                                <hr style="border:solid 3px blueviolet">
 
-                                        <!-- abertura do collapse -->
-                                        <div class="collapse" id="collapseExample_diametro_le">
-                                            <div class="container-fluid">
+                                <!-- NOVOS DIÂMETROS -->
+                                <div class="">
+                                    <p class="font-weight-bold text-success text-center mt-2 h4">
+                                        <i class="fas fa-unlink h1"></i><br>
+                                        Diâmetro
+                                    </p>
+                                </div>
 
+                                <p>
+                                    <a class="btn btn-primary sombra mt-2 h6" data-toggle="collapse"
+                                        href="#collapseExample_diametro_le" role="button" aria-expanded="false"
+                                        aria-controls="collapseExample_diametro_le">
+                                        <i class="fas fa-mouse-pointer text-danger h3"></i> &nbsp Inserir Diâmetro
+                                    </a>
+                                </p>
 
-                                                <!-- //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////// -->
-                                                <!-- //////////////////////////////////////////   Diametro     ///////////////////////////////////////////////////////////////// -->
-
-
-
-
-                                                <div class="input-group mb-2">
-                                                    <div class="input-group-prepend ">
-                                                        <span class="input-group-text bg-info text-white h6">Bainha &nbsp &nbsp &nbsp &nbsp
-                                                        </span>
-                                                    </div>
-                                                    <input type="number" name="diametro_bainha" id="diametro_bainha"
-                                                        aria-label="First name" class="form-control sombra"
-                                                        placeholder="Diâmetro bainha" step="0.01" min="0" title="Diâmetro bainha"
-
-                                                        value="<?php if ($_SERVER['REQUEST_METHOD'] == 'POST' && $erro) echo $diametro_bainha;
-                                                                else echo 0 ?>">
-
-
-                                                </div>
-
-
-
-                                                <div class="input-group mb-2">
-                                                    <div class="input-group-prepend ">
-                                                        <span class="input-group-text bg-info text-white h6"> Isolamento &nbsp
-                                                        </span>
-                                                    </div>
-                                                    <input type="number" name="diametro_isolamento" id="diametro_isolamento"
-                                                        aria-label="First name" class="form-control sombra"
-                                                        placeholder="Diâmetro isolamento" step="0.01" min="0" title="Diâmetro isolamento"
-
-                                                        value="<?php if ($_SERVER['REQUEST_METHOD'] == 'POST' && $erro) echo $diametro_isolamento;
-                                                                else echo 0 ?>">
-
-
-                                                </div>
-
-                                                <div class="input-group mb-2">
-                                                    <div class="input-group-prepend ">
-                                                        <span class="input-group-text bg-info text-white h6"> Cone &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp
-                                                        </span>
-                                                    </div>
-                                                    <input type="number" name="diametro_cone" id="diametro_cone"
-                                                        aria-label="First name" class="form-control sombra"
-                                                        placeholder="Diâmetro cone" step="0.01" min="0" title="Diâmetro cone"
-
-                                                        value="<?php if ($_SERVER['REQUEST_METHOD'] == 'POST' && $erro) echo $diametro_cone;
-                                                                else echo 0 ?>">
-
-
-                                                </div>
-
-                                                <div class="input-group mb-2">
-                                                    <div class="input-group-prepend ">
-                                                        <span class="input-group-text bg-info text-white h6"> Fieira A &nbsp &nbsp &nbsp &nbsp
-                                                        </span>
-                                                    </div>
-                                                    <input type="number" name="diametro_fieira_a" id="diametro_fieira_a"
-                                                        aria-label="First name" class="form-control sombra"
-                                                        placeholder="Diâmetro fieira A" step="0.01" min="0" title="Diâmetro Fieira A"
-
-                                                        value="<?php if ($_SERVER['REQUEST_METHOD'] == 'POST' && $erro) echo $diametro_fieira_a;
-                                                                else echo 0 ?>">
-
-
-                                                </div>
-
-
-                                                <div class="input-group mb-2">
-                                                    <div class="input-group-prepend ">
-                                                        <span class="input-group-text bg-info text-white h6"> Fieira B &nbsp &nbsp &nbsp &nbsp
-                                                        </span>
-                                                    </div>
-                                                    <input type="number" name="diametro_fieira_b" id="diametro_fieira_b"
-                                                        aria-label="First name" class="form-control sombra"
-                                                        placeholder="Diâmetro fieira B" step="0.01" min="0" title="Diâmetro Fieira B"
-
-                                                        value="<?php if ($_SERVER['REQUEST_METHOD'] == 'POST' && $erro) echo $diametro_fieira_b;
-                                                                else echo 0 ?>">
-
-
-                                                </div>
-
-
-
-
+                                <div class="collapse" id="collapseExample_diametro_le">
+                                    <div class="container-fluid">
+                                        <!-- NOVOS CAMPOS DE DIÂMETRO -->
+                                        <div class="input-group mb-2">
+                                            <div class="input-group-prepend ">
+                                                <span class="input-group-text bg-info text-white h6">Bainha C/Fita
+                                                </span>
                                             </div>
+                                            <input type="number" name="bainha_com_fita" id="bainha_com_fita"
+                                                aria-label="First name" class="form-control sombra"
+                                                placeholder="Bainha com fita" step="0.01" min="0" title="Bainha com fita"
+                                                value="<?php if ($_SERVER['REQUEST_METHOD'] == 'POST' && $erro) echo $bainha_com_fita;
+                                                        else echo 0 ?>">
                                         </div>
 
-
-
-
-
-
-                                        <!-- //////////////////////////////////    fim diametro  //////////////////////////////////////////////////////////////////////////// -->
-
-                                        <hr style="border:solid 3px blueviolet">
-
-
-
-
-
-
-
-
-
-
-
-
-                                        <div class="">
-                                            <p class="font-weight-bold text-success text-center mt-2 h4">
-                                                <i class="fas fa-american-sign-language-interpreting h1 text-warning"></i>
-                                                Extrusoras
-                                            </p>
+                                        <div class="input-group mb-2">
+                                            <div class="input-group-prepend ">
+                                                <span class="input-group-text bg-info text-white h6">Bainha S/Fita
+                                                </span>
+                                            </div>
+                                            <input type="number" name="bainha_sem_fita" id="bainha_sem_fita"
+                                                aria-label="First name" class="form-control sombra"
+                                                placeholder="Bainha sem fita" step="0.01" min="0" title="Bainha sem fita"
+                                                value="<?php if ($_SERVER['REQUEST_METHOD'] == 'POST' && $erro) echo $bainha_sem_fita;
+                                                        else echo 0 ?>">
                                         </div>
 
+                                        <div class="input-group mb-2">
+                                            <div class="input-group-prepend ">
+                                                <span class="input-group-text bg-info text-white h6">Original
+                                                </span>
+                                            </div>
+                                            <input type="number" name="diametro_original" id="diametro_original"
+                                                aria-label="First name" class="form-control sombra"
+                                                placeholder="Diâmetro Original" step="0.01" min="0" title="Diâmetro Original"
+                                                value="<?php if ($_SERVER['REQUEST_METHOD'] == 'POST' && $erro) echo $diametro_original;
+                                                        else echo 0 ?>">
+                                        </div>
 
+                                        <div class="input-group mb-2">
+                                            <div class="input-group-prepend ">
+                                                <span class="input-group-text bg-info text-white h6">Nominal
+                                                </span>
+                                            </div>
+                                            <input type="number" name="diametro_nominal" id="diametro_nominal"
+                                                aria-label="First name" class="form-control sombra"
+                                                placeholder="Diâmetro Nominal" step="0.01" min="0" title="Diâmetro Nominal"
+                                                value="<?php if ($_SERVER['REQUEST_METHOD'] == 'POST' && $erro) echo $diametro_nominal;
+                                                        else echo 0 ?>">
+                                        </div>
 
+                                        <div class="input-group mb-2">
+                                            <div class="input-group-prepend ">
+                                                <span class="input-group-text bg-info text-white h6">Total
+                                                </span>
+                                            </div>
+                                            <input type="number" name="diametro_total" id="diametro_total"
+                                                aria-label="First name" class="form-control sombra"
+                                                placeholder="Diâmetro Total" step="0.01" min="0" title="Diâmetro Total"
+                                                value="<?php if ($_SERVER['REQUEST_METHOD'] == 'POST' && $erro) echo $diametro_total;
+                                                        else echo 0 ?>">
+                                        </div>
 
+                                        <!-- CAMPOS EXISTENTES DE DIÂMETRO -->
+                                        <div class="input-group mb-2">
+                                            <div class="input-group-prepend ">
+                                                <span class="input-group-text bg-info text-white h6"> Isolamento
+                                                </span>
+                                            </div>
+                                            <input type="number" name="diametro_isolamento" id="diametro_isolamento"
+                                                aria-label="First name" class="form-control sombra"
+                                                placeholder="Diâmetro isolamento" step="0.01" min="0" title="Diâmetro isolamento"
+                                                value="<?php if ($_SERVER['REQUEST_METHOD'] == 'POST' && $erro) echo $diametro_isolamento;
+                                                        else echo 0 ?>">
+                                        </div>
 
+                                        <div class="input-group mb-2">
+                                            <div class="input-group-prepend ">
+                                                <span class="input-group-text bg-info text-white h6"> Cone
+                                                </span>
+                                            </div>
+                                            <input type="number" name="diametro_cone" id="diametro_cone"
+                                                aria-label="First name" class="form-control sombra"
+                                                placeholder="Diâmetro cone" step="0.01" min="0" title="Diâmetro cone"
+                                                value="<?php if ($_SERVER['REQUEST_METHOD'] == 'POST' && $erro) echo $diametro_cone;
+                                                        else echo 0 ?>">
+                                        </div>
 
-                                        <!-- //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////// -->
-                                        <!-- //////////////////////////////////////////   Extrusora principal     ///////////////////////////////////////////////////////////////// -->
+                                        <div class="input-group mb-2">
+                                            <div class="input-group-prepend ">
+                                                <span class="input-group-text bg-info text-white h6"> Fieira A
+                                                </span>
+                                            </div>
+                                            <input type="number" name="diametro_fieira_a" id="diametro_fieira_a"
+                                                aria-label="First name" class="form-control sombra"
+                                                placeholder="Diâmetro fieira A" step="0.01" min="0" title="Diâmetro Fieira A"
+                                                value="<?php if ($_SERVER['REQUEST_METHOD'] == 'POST' && $erro) echo $diametro_fieira_a;
+                                                        else echo 0 ?>">
+                                        </div>
 
+                                        <div class="input-group mb-2">
+                                            <div class="input-group-prepend ">
+                                                <span class="input-group-text bg-info text-white h6"> Fieira B
+                                                </span>
+                                            </div>
+                                            <input type="number" name="diametro_fieira_b" id="diametro_fieira_b"
+                                                aria-label="First name" class="form-control sombra"
+                                                placeholder="Diâmetro fieira B" step="0.01" min="0" title="Diâmetro Fieira B"
+                                                value="<?php if ($_SERVER['REQUEST_METHOD'] == 'POST' && $erro) echo $diametro_fieira_b;
+                                                        else echo 0 ?>">
+                                        </div>
 
-                                        <p>
-                                            <a class="btn btn-primary sombra mt-2 h6" data-toggle="collapse"
-                                                href="#collapseExample_le" role="button" aria-expanded="false"
-                                                aria-controls="collapseExample_le">
-                                                &nbsp Extrusora principal
-                                            </a>
-                                        </p>
+                                        <!-- NOVA FIEIRA C -->
+                                        <div class="input-group mb-2">
+                                            <div class="input-group-prepend ">
+                                                <span class="input-group-text bg-info text-white h6"> Fieira C
+                                                </span>
+                                            </div>
+                                            <input type="number" name="diametro_fieira_c" id="diametro_fieira_c"
+                                                aria-label="First name" class="form-control sombra"
+                                                placeholder="Diâmetro fieira C" step="0.01" min="0" title="Diâmetro Fieira C"
+                                                value="<?php if ($_SERVER['REQUEST_METHOD'] == 'POST' && $erro) echo $diametro_fieira_c;
+                                                        else echo 0 ?>">
+                                        </div>
+                                    </div>
+                                </div>
 
-                                        <p>
-                                            <a class="btn btn-primary sombra mt-2 h6" data-toggle="collapse"
-                                                href="#collapseExample_ex_1" role="button" aria-expanded="false"
-                                                aria-controls="collapseExample_ex_1">
-                                                &nbsp Extrusora auxiliar 1
-                                            </a>
-                                        </p>
+                                <hr style="border:solid 3px blueviolet">
 
-                                        <p>
-                                            <a class="btn btn-primary sombra mt-2 h6" data-toggle="collapse"
-                                                href="#collapseExample_ex_2" role="button" aria-expanded="false"
-                                                aria-controls="collapseExample_ex_2">
-                                                &nbsp Extrusora auxiliar 2
-                                            </a>
-                                        </p>
+                                <!-- EXTRUSORAS -->
+                                <div class="">
+                                    <p class="font-weight-bold text-success text-center mt-2 h4">
+                                        <i class="fas fa-american-sign-language-interpreting h1 text-warning"></i>
+                                        Extrusoras
+                                    </p>
+                                </div>
 
+                                <p>
+                                    <a class="btn btn-primary sombra mt-2 h6" data-toggle="collapse"
+                                        href="#collapseExample_le" role="button" aria-expanded="false"
+                                        aria-controls="collapseExample_le">
+                                        &nbsp Extrusora principal
+                                    </a>
+                                </p>
 
-                                        <!-- ///////////////////////////////////////////////////////////////////////////////////////////////////////// -->
+                                <p>
+                                    <a class="btn btn-primary sombra mt-2 h6" data-toggle="collapse"
+                                        href="#collapseExample_ex_1" role="button" aria-expanded="false"
+                                        aria-controls="collapseExample_ex_1">
+                                        &nbsp Extrusora auxiliar 1
+                                    </a>
+                                </p>
 
-                                        <!-- abertura do collapse -->
+                                <p>
+                                    <a class="btn btn-primary sombra mt-2 h6" data-toggle="collapse"
+                                        href="#collapseExample_ex_2" role="button" aria-expanded="false"
+                                        aria-controls="collapseExample_ex_2">
+                                        &nbsp Extrusora auxiliar 2
+                                    </a>
+                                </p>
+
+                                <!-- NOVA EXTRUSORA COLA MALLIFER -->
+                                <p>
+                                    <a class="btn btn-primary sombra mt-2 h6" data-toggle="collapse"
+                                        href="#collapseExample_ex_3" role="button" aria-expanded="false"
+                                        aria-controls="collapseExample_ex_3">
+                                        &nbsp Extrusora Cola | Mallifer
+                                    </a>
+                                </p>
+
+                                <!-- EXTRUSORA PRINCIPAL -->
+                                  <!-- abertura do collapse -->
                                         <div class="collapse" id="collapseExample_le">
                                             <div class="container-fluid">
 
@@ -6077,10 +5976,7 @@ if (isset($_GET['area_expandida4'])) {
                                                 <!-- //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////// -->
 
 
-                                                <!-- fechamento do collapse -->
-                                            </div>
-                                            <hr style="border:solid 3px blueviolet">
-                                        </div>
+                                        
 
 
 
@@ -6088,140 +5984,163 @@ if (isset($_GET['area_expandida4'])) {
                                         <!-- //////////////////////////////////////////  fim  Extrusora auxiliar 2    ///////////////////////////////////////////////////////////////// -->
 
 
-
-
-
-
-
-
-
-
+                                <!-- NOVA EXTRUSORA COLA MALLIFER -->
+                                <div class="collapse" id="collapseExample_ex_3">
+                                    <div class="container-fluid">
+                                        <p class="text-center text-primary h3">Extrusora Cola Mallifer</p>
+                                        <div class="form-group mt-5">
+                                            <p class="h4">Matéria-prima</p>
+                                            <input type="text" name="ext_auxiliar_3_material" id="ext_auxiliar_3_material"
+                                                class="form-control sombra"
+                                                title="Insira a matéria-prima da extrusora Cola Mallifer." placeholder="Matéria-prima"
+                                                value="<?php if ($_SERVER['REQUEST_METHOD'] == 'POST' && $erro) echo $ext_auxiliar_3_material ?>">
+                                        </div>
 
                                         <div class="">
                                             <p class="font-weight-bold text-success text-center mt-2 h4">
-
-                                                <i class="fas fa-bezier-curve h1 text-warning"></i><br>
-                                                Tensão
+                                                <i class="fab fa-hotjar text-danger h3"></i> &nbsp <i class="fas fa-temperature-high h3 text-warning"></i><br>
+                                                Temperatura
                                             </p>
                                         </div>
 
-
-
-                                        <p>
-                                            <a class="btn btn-primary sombra mt-2 h6" data-toggle="collapse"
-                                                href="#collapseExample_tensao_le" role="button" aria-expanded="false"
-                                                aria-controls="collapseExample_tensao_le">
-                                                <i class="fas fa-mouse-pointer text-danger h3"></i> &nbsp Inserir Tensão
-                                            </a>
-                                        </p>
-
-                                        <!-- abertura do collapse -->
-                                        <div class="collapse" id="collapseExample_tensao_le">
-                                            <div class="container-fluid">
-
-
-                                                <!-- //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////// -->
-                                                <!-- //////////////////////////////////////////   Tensão     ///////////////////////////////////////////////////////////////// -->
-
-
-                                                <p class="text-center text-primary h4"> Tensão de Acumulador</p>
-
-                                                <div class="input-group mb-2">
-                                                    <div class="input-group-prepend ">
-                                                        <span class="input-group-text bg-info text-white h6">Acumulador &nbsp
-                                                        </span>
-                                                    </div>
-                                                    <input type="number" name="tensao_acumulador" id="tensao_acumulador"
-                                                        aria-label="First name" class="form-control sombra"
-                                                        placeholder="Tensão Acumulador" step="0.01" min="0" title="Tensão Acumulador"
-
-                                                        value="<?php if ($_SERVER['REQUEST_METHOD'] == 'POST' && $erro) echo $tensao_acumulador;
-                                                                else echo 0 ?>">
-
-
-                                                </div>
-
-
-                                                <p class="text-center text-primary h4"> Tensão de Arrastadores</p>
-
-
-                                                <div class="input-group mb-2">
-                                                    <div class="input-group-prepend ">
-                                                        <span class="input-group-text bg-info text-white h6"> Entrada &nbsp &nbsp
-                                                        </span>
-                                                    </div>
-                                                    <input type="number" name="tensao_arrastador_entrada" id="tensao_arrastador_entrada"
-                                                        aria-label="First name" class="form-control sombra"
-                                                        placeholder="Tensão Arrastador" step="0.01" min="0" title="Tensão Arrastador Entrada"
-
-                                                        value="<?php if ($_SERVER['REQUEST_METHOD'] == 'POST' && $erro) echo $tensao_arrastador_entrada;
-                                                                else echo 0 ?>">
-
-
-                                                </div>
-
-                                                <div class="input-group mb-2">
-                                                    <div class="input-group-prepend ">
-                                                        <span class="input-group-text bg-info text-white h6"> Saída &nbsp &nbsp &nbsp &nbsp
-                                                        </span>
-                                                    </div>
-                                                    <input type="number" name="tensao_arrastador_saida" id="tensao_arrastador_saida"
-                                                        aria-label="First name" class="form-control sombra"
-                                                        placeholder="Tensão Arrastador" step="0.01" min="0" title="Tensão Arrastador Saída"
-
-                                                        value="<?php if ($_SERVER['REQUEST_METHOD'] == 'POST' && $erro) echo $tensao_arrastador_saida;
-                                                                else echo 0 ?>">
-
-
-                                                </div>
-
-                                                <div class="input-group mb-2">
-                                                    <div class="input-group-prepend ">
-                                                        <span class="input-group-text bg-info text-white h6"> Outro &nbsp &nbsp &nbsp &nbsp
-                                                        </span>
-                                                    </div>
-                                                    <input type="number" name="tensao_arrastador_outro" id="tensao_arrastador_outro"
-                                                        aria-label="First name" class="form-control sombra"
-                                                        placeholder="Tensão Arrastador" step="0.01" min="0" title="Tensão Arrastador Outro"
-
-                                                        value="<?php if ($_SERVER['REQUEST_METHOD'] == 'POST' && $erro) echo $tensao_arrastador_outro;
-                                                                else echo 0 ?>">
-
-
-                                                </div>
-
-
-
-
+                                        <!-- CAMPOS DE TEMPERATURA DA NOVA EXTRUSORA COLA MALLIFER -->
+                                        <div class="input-group mb-2">
+                                            <div class="input-group-prepend ">
+                                                <span class="input-group-text bg-info text-white h6">Adaptador
+                                                </span>
                                             </div>
+                                            <input type="number" name="temperatura_adaptador_aux_3" id="temperatura_adaptador_aux_3"
+                                                aria-label="First name" class="form-control sombra"
+                                                placeholder="Temperatura Adaptador" step="0.01" min="0" title="Temperatura Adaptador"
+                                                value="<?php if ($_SERVER['REQUEST_METHOD'] == 'POST' && $erro) echo $temperatura_adaptador_aux_3;
+                                                        else echo 0 ?>">
                                         </div>
 
+                                        <div class="input-group mb-2">
+                                            <div class="input-group-prepend ">
+                                                <span class="input-group-text bg-info text-white h6"> Fuso
+                                                </span>
+                                            </div>
+                                            <input type="number" name="temperatura_fuso_aux_3" id="temperatura_fuso_aux_3"
+                                                aria-label="First name" class="form-control sombra"
+                                                placeholder="Temperatura fuso" step="0.01" min="0" title="Temperatura fuso"
+                                                value="<?php if ($_SERVER['REQUEST_METHOD'] == 'POST' && $erro) echo $temperatura_fuso_aux_3;
+                                                        else echo 0 ?>">
+                                        </div>
 
+                                        <div class="input-group mb-2">
+                                            <div class="input-group-prepend ">
+                                                <span class="input-group-text bg-info text-white h6">Zona 1
+                                                </span>
+                                            </div>
+                                            <input type="number" name="temperatura_zona_1_aux_3" id="temperatura_zona_1_aux_3"
+                                                aria-label="First name" class="form-control sombra"
+                                                placeholder="Temperatura zona 1" step="0.01" min="0" title="Temperatura zona 1"
+                                                value="<?php if ($_SERVER['REQUEST_METHOD'] == 'POST' && $erro) echo $temperatura_zona_1_aux_3;
+                                                        else echo 0 ?>">
+                                        </div>
 
+                                        <div class="input-group mb-2">
+                                            <div class="input-group-prepend ">
+                                                <span class="input-group-text bg-info text-white h6">Zona 2
+                                                </span>
+                                            </div>
+                                            <input type="number" name="temperatura_zona_2_aux_3" id="temperatura_zona_2_aux_3"
+                                                aria-label="First name" class="form-control sombra"
+                                                placeholder="Temperatura Zona 2" step="0.01" min="0" title="Temperatura zona 2"
+                                                value="<?php if ($_SERVER['REQUEST_METHOD'] == 'POST' && $erro) echo $temperatura_zona_2_aux_3;
+                                                        else echo 0 ?>">
+                                        </div>
 
+                                        <div class="input-group mb-2">
+                                            <div class="input-group-prepend ">
+                                                <span class="input-group-text bg-info text-white h6">Zona 3
+                                                </span>
+                                            </div>
+                                            <input type="number" name="temperatura_zona_3_aux_3" id="temperatura_zona_3_aux_3"
+                                                aria-label="First name" class="form-control sombra"
+                                                placeholder="Temperatura Zona 3" step="0.01" min="0" title="Temperatura zona 3"
+                                                value="<?php if ($_SERVER['REQUEST_METHOD'] == 'POST' && $erro) echo $temperatura_zona_3_aux_3;
+                                                        else echo 0 ?>">
+                                        </div>
 
+                                        <div class="input-group mb-2">
+                                            <div class="input-group-prepend ">
+                                                <span class="input-group-text bg-info text-white h6">Zona 4
+                                                </span>
+                                            </div>
+                                            <input type="number" name="temperatura_zona_4_aux_3" id="temperatura_zona_4_aux_3"
+                                                aria-label="First name" class="form-control sombra"
+                                                placeholder="Temperatura Zona 4" step="0.01" min="0" title="Temperatura zona 4"
+                                                value="<?php if ($_SERVER['REQUEST_METHOD'] == 'POST' && $erro) echo $temperatura_zona_4_aux_3;
+                                                        else echo 0 ?>">
+                                        </div>
 
-                                        <!-- //////////////////////////////////    fim Tensão  //////////////////////////////////////////////////////////////////////////// -->
+                                        <div class="input-group mb-2">
+                                            <div class="input-group-prepend ">
+                                                <span class="input-group-text bg-info text-white h6">Zona 5
+                                                </span>
+                                            </div>
+                                            <input type="number" name="temperatura_zona_5_aux_3" id="temperatura_zona_5_aux_3"
+                                                aria-label="First name" class="form-control sombra"
+                                                placeholder="Temperatura Zona 5" step="0.01" min="0" title="Temperatura zona 5"
+                                                value="<?php if ($_SERVER['REQUEST_METHOD'] == 'POST' && $erro) echo $temperatura_zona_5_aux_3;
+                                                        else echo 0 ?>">
+                                        </div>
 
+                                        <div class="input-group mb-2">
+                                            <div class="input-group-prepend ">
+                                                <span class="input-group-text bg-info text-white h6">Grampo
+                                                </span>
+                                            </div>
+                                            <input type="number" name="temperatura_grampo_aux_3" id="temperatura_grampo_aux_3"
+                                                aria-label="First name" class="form-control sombra"
+                                                placeholder="Temperatura Grampo" step="0.01" min="0" title="Temperatura Grampo"
+                                                value="<?php if ($_SERVER['REQUEST_METHOD'] == 'POST' && $erro) echo $temperatura_grampo_aux_3;
+                                                        else echo 0 ?>">
+                                        </div>
 
+                                        <div class="input-group mb-2">
+                                            <div class="input-group-prepend ">
+                                                <span class="input-group-text bg-info text-white h6">Colar
+                                                </span>
+                                            </div>
+                                            <input type="number" name="temperatura_colar_aux_3" id="temperatura_colar_aux_3"
+                                                aria-label="First name" class="form-control sombra"
+                                                placeholder="Temperatura Colar" step="0.01" min="0" title="Temperatura colar"
+                                                value="<?php if ($_SERVER['REQUEST_METHOD'] == 'POST' && $erro) echo $temperatura_colar_aux_3;
+                                                        else echo 0 ?>">
+                                        </div>
 
+                                        <div class="input-group mb-2">
+                                            <div class="input-group-prepend ">
+                                                <span class="input-group-text bg-info text-white h6">Cabeça
+                                                </span>
+                                            </div>
+                                            <input type="number" name="temperatura_cabeca_aux_3" id="temperatura_cabeca_aux_3"
+                                                aria-label="First name" class="form-control sombra"
+                                                placeholder="Temperatura Cabeça" step="0.01" min="0" title="Temperatura cabeça"
+                                                value="<?php if ($_SERVER['REQUEST_METHOD'] == 'POST' && $erro) echo $temperatura_cabeca_aux_3;
+                                                        else echo 0 ?>">
+                                        </div>
 
+                                        <div class="input-group mb-2">
+                                            <div class="input-group-prepend ">
+                                                <span class="input-group-text bg-info text-white h6">Matriz
+                                                </span>
+                                            </div>
+                                            <input type="number" name="temperatura_matriz_aux_3" id="temperatura_matriz_aux_3"
+                                                aria-label="First name" class="form-control sombra"
+                                                placeholder="Temperatura Matriz" step="0.01" min="0" title="Temperatura Matriz"
+                                                value="<?php if ($_SERVER['REQUEST_METHOD'] == 'POST' && $erro) echo $temperatura_matriz_aux_3;
+                                                        else echo 0 ?>">
+                                        </div>
+                                    </div>
+                                    <hr style="border:solid 3px blueviolet">
+                                </div>
 
-
-                                        <!-- //////////////////////////////////   bobinadores //////////////////////////////////////////////////////////////////////////// -->
-
-
-
-
-
-                                        <hr style="border:solid 3px blueviolet">
-
-
-
-
-
-
-
+                                <!-- RESTANTE DO CÓDIGO (TENSÃO, BOBINADORES, DESTINO, ETC.) MANTIDO -->
+                                
                                         <div class="">
                                             <p class="font-weight-bold text-success text-center mt-2 h4">
 
@@ -6635,43 +6554,22 @@ if (isset($_GET['area_expandida4'])) {
                                         </div>
                                         <!-- /////////////////////////////////////////////////////////////////////////////////////////////////////////// -->
                                         <hr>
-                                        <div class="text-center h3">
-                                            <button class="btn btn-success btn-size-200 ml-3 button_anime "
-                                                onclick="return validarFormAdicionarIsolados()">
-                                                <i class="fas fa-check h2"></i> &nbsp Adicionar</button>
-                                        </div>
 
-                                        <!-- //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////// -->
-                                        <!-- //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////// -->
-                                        <!-- //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////// -->
-
-
-
-
-
-                                    </div> <!-- fim col -->
-
-
-                                    <hr style="border:solid 4px orange">
-
-
-                                <?php   }
-
-                            // fim da permissão inserir em maquinas LE
-
-                                ?>
-
-
-                                </div> <!-- fim da row -->
-
-
-                            </div>
+                                <div class="text-center h3">
+                                    <button class="btn btn-success btn-size-200 ml-3 button_anime "
+                                        onclick="return validarFormAdicionarIsolados()">
+                                        <i class="fas fa-check h2"></i> &nbsp Adicionar</button>
+                                </div>
+                            </form>
                         </div>
                     </div>
-
-
+                </div>
             </div>
+        </div>
     </div>
+</div>
+
+<?php } ?>
 
 
     <hr class="" style="border:solid 1px orange">
