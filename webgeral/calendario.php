@@ -4,16 +4,71 @@ if(!isset($_SESSION['a'])){
     exit();
 }
 
-// CONTADOR DE VISITAS SIMPLES
-$arquivo_contador = 'contador_visitas.txt';
-$contador = 1;
 
-if (file_exists($arquivo_contador)) {
-    $contador = (int)file_get_contents($arquivo_contador);
-    $contador++;
+// CONTADOR DE VISITAS COM PREVENÇÃO DE DUPLICADOS
+$arquivo_contador = 'contador.txt';
+$contador_inicial = 4770;
+
+// ID único para esta visita (evita dupla contagem por refresh)
+$visita_id = md5($_SERVER['REMOTE_ADDR'] . $_SERVER['HTTP_USER_AGENT'] . date('Y-m-d'));
+
+// Só conta se for uma "nova visita" nesta sessão
+if (!isset($_SESSION['ultima_visita_id']) || $_SESSION['ultima_visita_id'] !== $visita_id) {
+    
+    // Bloqueio para evitar condições de corrida
+    if ($handle = fopen($arquivo_contador, 'c+')) {
+        if (flock($handle, LOCK_EX)) {
+            
+            // Verifica se ficheiro existe e tem conteúdo
+            $tamanho = filesize($arquivo_contador);
+            
+            if ($tamanho > 0) {
+                $conteudo = fread($handle, $tamanho);
+                $contador = (int)$conteudo;
+                
+                // Garante valor mínimo
+                if ($contador < $contador_inicial) {
+                    $contador = $contador_inicial;
+                }
+            } else {
+                $contador = $contador_inicial;
+            }
+            
+            // Incrementa
+            $contador++;
+            
+            // Escreve de volta
+            ftruncate($handle, 0);
+            rewind($handle);
+            fwrite($handle, $contador);
+            
+            // Liberta bloqueio
+            flock($handle, LOCK_UN);
+            
+            // Guarda na sessão
+            $_SESSION['ultima_contagem'] = $contador;
+            $_SESSION['ultima_visita_id'] = $visita_id;
+            
+        } else {
+            // Fallback se não conseguir bloquear
+            $contador = $contador_inicial;
+        }
+        
+        fclose($handle);
+        
+    } else {
+        // Erro ao abrir ficheiro
+        $contador = $contador_inicial;
+        error_log("Erro ao abrir: " . $arquivo_contador);
+    }
+    
+} else {
+    // Já contou esta visita - usa valor da sessão
+    $contador = isset($_SESSION['ultima_contagem']) ? 
+                $_SESSION['ultima_contagem'] : 
+                $contador_inicial;
 }
 
-file_put_contents($arquivo_contador, $contador);
 $total_visitas = $contador;
 
 
@@ -1596,3 +1651,13 @@ if (!empty($feriados_do_mes)): ?>
     </div>
 </div>
 <?php endif; ?>
+
+
+
+<!-- CONTADOR DE VISITAS DISCRETO -->
+<div class="text-center mt-4 mb-3">
+    <small class="text-muted" style="font-size: 0.8rem; opacity: 0.6;">
+        <i class="fas fa-eye me-1"></i>
+        <?= number_format($total_visitas, 0, '', '.') ?> visitas
+    </small>
+</div>

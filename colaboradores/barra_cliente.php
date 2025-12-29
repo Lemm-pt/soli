@@ -66,13 +66,7 @@ if(!isset($_SESSION['a'])){
                             <i class="fas fa-calculator fa-lg mr-2"></i> CIs Cálculo Resto Bobinas
                         </a>
 
-                        <a href="?a=metros_Tr_9_10" class="mr-4 text-primary nav-link d-flex align-items-center">
-                            <i class="fas fa-ruler-horizontal fa-lg mr-2"></i> TR 9/10 Cálculo Cumprimentos
-                        </a>
-
-                        <a href="https://lemm.pt/soli_cobre/" class="mr-4 text-primary nav-link d-flex align-items-center" target="_blank">
-                            <i class="fas fa-chart-bar fa-lg mr-2"></i> Parâmetros Cobre
-                        </a>
+                    
                         
                         <!-- <div class="dropdown">
                             <a href="#" class="text-dark nav-link d-flex align-items-center dropdown-toggle" id="loginDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> 
@@ -173,13 +167,7 @@ if(!isset($_SESSION['a'])){
                                         <i class="fas fa-calculator mr-2"></i> CIs Cálculo Resto Bobinas
                                     </a>
 
-                                    <a href="?a=metros_Tr_9_10" class="list-group-item list-group-item-action">
-                                        <i class="fas fa-ruler-horizontal mr-2"></i> TR 9/10 Cálculo Cumprimentos
-                                    </a>
-
-                                    <a href="https://lemm.pt/soli_cobre/" class="list-group-item list-group-item-action" target="_blank">
-                                        <i class="fas fa-chart-bar mr-2"></i> Parâmetros Cobre
-                                    </a>
+                               
                                 </div>
 
                                 <hr class="my-3">
