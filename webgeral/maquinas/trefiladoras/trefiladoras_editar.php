@@ -9,7 +9,6 @@
         exit();
     }
 
-   
     if(funcoes::Permissao(2) ||
         funcoes::Permissao(1) ||
         funcoes::Permissao(3) ||
