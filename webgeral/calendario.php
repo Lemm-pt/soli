@@ -1654,10 +1654,180 @@ if (!empty($feriados_do_mes)): ?>
 
 
 
-<!-- CONTADOR DE VISITAS DISCRETO -->
-<div class="text-center mt-4 mb-3">
-    <small class="text-muted" style="font-size: 0.8rem; opacity: 0.6;">
-        <i class="fas fa-eye me-1"></i>
-        <?= number_format($total_visitas, 0, '', '.') ?> visitas
-    </small>
-</div>
+<!-- RODAPÉ MODERNO E DINÂMICO -->
+<footer class="footer-moderno mt-5 pt-3 pb-2">
+    <div class="container">
+        <div class="row align-items-center">
+            
+            <!-- Coluna Esquerda: Copyright com ano dinâmico -->
+            <div class="col-md-4 text-center text-md-start mb-2 mb-md-0">
+                <small class="text-muted">
+                    <i class="fas fa-calendar-alt me-1 text-primary"></i>
+                    Calendário 4 Turnos (v5.0.0)
+                    <br class="d-md-none">
+                    <span class="mx-1">•</span>
+                    <i class="far fa-copyright me-1"></i> <?= date('Y') ?>
+                </small>
+            </div>
+            
+            <!-- Coluna Central: Logo e Desenvolvimento -->
+            <div class="col-md-4 text-center mb-2 mb-md-0">
+                <div class="d-flex align-items-center justify-content-center gap-2">
+                    <img src="images/logo_lemm.png" 
+                         alt="Logo LEMM.PT" 
+                         style="width: 28px; height: 28px;"
+                         class="logo-lemm">
+                    <span class="text-muted small">Desenvolvido por</span>
+                    <a href="https://lemm.pt" 
+                       target="_blank" 
+                       class="text-decoration-none fw-bold"
+                       style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                              -webkit-background-clip: text;
+                              -webkit-text-fill-color: transparent;
+                              background-clip: text;">
+                        LEMM:PT
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Coluna Direita: Política de Privacidade -->
+            <div class="col-md-4 text-center text-md-end">
+                <a href="?a=politica_privacidade" 
+                   class="text-decoration-none privacy-link">
+                    <i class="fas fa-shield-alt me-1"></i>
+                    <span class="small">Política de Privacidade</span>
+                </a>
+            </div>
+            
+        </div>
+        
+        <!-- Linha de separação decorativa -->
+        <div class="row mt-2">
+            <div class="col text-center">
+                <div class="separator-moderno">
+                    <span class="separator-dot"></span>
+                    <span class="separator-dot"></span>
+                    <span class="separator-dot"></span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Contador de visitas (mantido do original) -->
+        <div class="row mt-2">
+            <div class="col text-center">
+                <small class="text-muted" style="font-size: 0.7rem; opacity: 0.5;">
+                    <i class="fas fa-eye me-1"></i>
+                    <?= number_format($total_visitas, 0, '', '.') ?> visitas
+                </small>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<!-- ESTILOS DO RODAPÉ MODERNO -->
+<style>
+.footer-moderno {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-top: 1px solid rgba(102, 126, 234, 0.2);
+    position: relative;
+    width: 100%;
+    bottom: 0;
+}
+
+.footer-moderno::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #667eea, #764ba2, #f093fb, #f5576c);
+}
+
+.logo-lemm {
+    transition: transform 0.3s ease, filter 0.3s ease;
+    border-radius: 50%;
+    object-fit: contain;
+}
+
+.logo-lemm:hover {
+    transform: scale(1.1) rotate(5deg);
+    filter: drop-shadow(0 2px 8px rgba(102, 126, 234, 0.4));
+}
+
+.privacy-link {
+    color: #6c757d;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.privacy-link:hover {
+    color: #f5576c;
+    transform: translateY(-2px);
+}
+
+.privacy-link i {
+    transition: transform 0.2s ease;
+}
+
+.privacy-link:hover i {
+    transform: scale(1.1);
+}
+
+/* Separador decorativo */
+.separator-moderno {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+}
+
+.separator-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    opacity: 0.5;
+    animation: pulse 2s ease-in-out infinite;
+}
+
+.separator-dot:nth-child(2) {
+    animation-delay: 0.3s;
+    opacity: 0.7;
+}
+
+.separator-dot:nth-child(3) {
+    animation-delay: 0.6s;
+    opacity: 0.9;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(0.8);
+        opacity: 0.4;
+    }
+    50% {
+        transform: scale(1.2);
+        opacity: 1;
+    }
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+    .footer-moderno {
+        padding: 0.75rem 0.5rem !important;
+    }
+    
+    .separator-dot {
+        width: 4px;
+        height: 4px;
+    }
+}
+
+/* Efeito de brilho ao passar o mouse */
+.footer-moderno:hover .separator-dot {
+    animation-duration: 1s;
+}
+</style>
