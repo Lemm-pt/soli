@@ -1660,18 +1660,18 @@ if (!empty($feriados_do_mes)): ?>
         <div class="row align-items-center">
             
             <!-- Coluna Esquerda: Copyright com ano dinâmico -->
-            <div class="col-md-4 text-center text-md-start mb-2 mb-md-0">
+            <div class="col-md-6 text-center text-md-start mb-2 mb-md-0">
                 <small class="text-muted">
                     <i class="fas fa-calendar-alt me-1 text-primary"></i>
                     Calendário 4 Turnos (v5.0.0)
                     <br class="d-md-none">
-                    <span class="mx-1">•</span>
+                  
                     <i class="far fa-copyright me-1"></i> <?= date('Y') ?>
                 </small>
             </div>
             
             <!-- Coluna Central: Logo e Desenvolvimento -->
-            <div class="col-md-4 text-center mb-2 mb-md-0">
+            <div class="col-md-6 text-center mb-2 mb-md-0">
                 <div class="d-flex align-items-center justify-content-center gap-2">
                     <img src="images/logo_lemm.png" 
                          alt="Logo LEMM.PT" 
@@ -1690,14 +1690,6 @@ if (!empty($feriados_do_mes)): ?>
                 </div>
             </div>
             
-            <!-- Coluna Direita: Política de Privacidade -->
-            <div class="col-md-4 text-center text-md-end">
-                <a href="?a=politica_privacidade" 
-                   class="text-decoration-none privacy-link">
-                    <i class="fas fa-shield-alt me-1"></i>
-                    <span class="small">Política de Privacidade</span>
-                </a>
-            </div>
             
         </div>
         
