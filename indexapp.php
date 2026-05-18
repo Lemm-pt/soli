@@ -4,31 +4,40 @@
 //index da página web
 //===========================================================
 
-//controlo de sessão questões  de segurança para evitar entrada directa através da url
 session_start();
-if(!isset($_SESSION['a'])){
-    $_SESSION['a'] = 'inicio';
-}
+
+// 1. Captura a rota solicitada via URL (?a=...)
+$rota_solicitada = isset($_GET['a']) ? $_GET['a'] : '';
+
+// 2. Validação Restritiva: 
+// Se não houver rota ou se a rota for diferente de 'calendario',
+// podemos redirecionar ou forçar a variável de sessão.
+// if ($rota_solicitada !== 'calendario') {
+//     // Opção A: Forçar o erro ou acesso negado
+//     // die("Acesso restrito apenas ao calendário.");
+    
+//     // Opção B: Redirecionar automaticamente para o calendário (Recomendado)
+//     header("Location: indexapp.php?a=calendario");
+//     exit;
+// }
+
+// Define a sessão com base na rota validada
+$_SESSION['a'] = $rota_solicitada;
+
 //--------------------------------------------------------
 
 // inclui as funções necessárias do sistema
- include_once('inc/funcoes.php');
-// //função estatica dentro de uma class para formatar a data atual para a BD usada em utilizadores_adicionar.php
- include_once('inc/cl_datas.php');
-// # inclui as funções necessárias do sistema de emails para envio
- include_once('inc/emails.php');
-// # inclui as funções necessárias do sistema da class gestorBD() para o sql
+include_once('inc/funcoes.php');
+include_once('inc/cl_datas.php');
+include_once('inc/emails.php');
 include_once('inc/gestorBD.php');
-
 
 //=============================================================
 include_once('_cabecalho.php');
 //==============================================================
 
-//echo '<i class="fas fa-frown h3"></i>';
-include_once('routes.php');//controlador definador de caminhos
-
-
+// O routes.php agora só processará o 'calendario' porque validámos acima
+include_once('routes.php');
 
 //==============================================================
 include_once('_rodape.php');

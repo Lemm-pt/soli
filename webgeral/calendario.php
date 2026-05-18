@@ -1660,7 +1660,7 @@ if (!empty($feriados_do_mes)): ?>
         <div class="row align-items-center">
             
             <!-- Coluna Esquerda: Copyright com ano dinâmico -->
-            <div class="col-md-6 text-center text-md-start mb-2 mb-md-0">
+            <div class="col-md-12 text-center text-md-start mb-2 mb-md-0">
                 <small class="text-muted">
                     <i class="fas fa-calendar-alt me-1 text-primary"></i>
                     Calendário 4 Turnos (v5.0.0)
@@ -1671,7 +1671,7 @@ if (!empty($feriados_do_mes)): ?>
             </div>
             
             <!-- Coluna Central: Logo e Desenvolvimento -->
-            <div class="col-md-6 text-center mb-2 mb-md-0">
+            <!-- <div class="col-md-6 text-center mb-2 mb-md-0">
                 <div class="d-flex align-items-center justify-content-center gap-2">
                     <img src="images/logo_lemm.png" 
                          alt="Logo LEMM.PT" 
@@ -1688,7 +1688,7 @@ if (!empty($feriados_do_mes)): ?>
                         LEMM:PT
                     </a>
                 </div>
-            </div>
+            </div> -->
             
             
         </div>

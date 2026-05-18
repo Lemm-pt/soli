@@ -34,6 +34,7 @@
     <i class="fas fa-shield-alt me-1"></i> Política de Privacidade
 </a>
 
+
     <!-- Formulário Login Discreto -->
     <div class="login-discreto">
         <!-- Botão "Entrar" discreto -->
@@ -80,6 +81,9 @@
             </div>
         </div>
     </div>
+
+  
+
 </div>
 
 <style>
