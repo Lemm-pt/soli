@@ -1611,46 +1611,1031 @@ document.addEventListener('DOMContentLoaded', function() {
 
     
   <!-- LISTA DE FERIADOS DO MÊS -->
+<!-- ========================================== -->
+<!-- SEÇÃO: FERIADOS, DOMINGOS E EXCEDENTES     -->
+<!-- ========================================== -->
+
 <?php
+// ============================================
+// 1. FERIADOS DO MÊS (lista simples)
+// ============================================
 $feriados_do_mes = array_filter($feriados, function($data) use ($mes_atual) {
     return strpos($data, $mes_atual) === 0;
 });
 
-if (!empty($feriados_do_mes)): ?>
-<div class="card shadow-sm border-0 mx-auto mb-4" style="max-width: 600px;">
+// ============================================
+// 2. FUNÇÕES PARA CONTAR DOMINGOS COM TARDE
+// ============================================
+
+function contar_domingos_tarde($mes, $ano, $turno, $inicios_turnos, $estrutura_ciclo) {
+    if (empty($turno)) return ['count' => 0, 'dias' => []];
+    
+    $count = 0;
+    $dias_no_mes = cal_days_in_month(CAL_GREGORIAN, $mes, $ano);
+    $domingos = [];
+    
+    for ($dia = 1; $dia <= $dias_no_mes; $dia++) {
+        $data = sprintf("%04d-%02d-%02d", $ano, $mes, $dia);
+        $dia_semana = date('N', strtotime($data));
+        
+        if ($dia_semana == 7) {
+            $status = get_day_status_simplificado($data, $turno, $inicios_turnos, $estrutura_ciclo);
+            if ($status['status'] === 'Tarde') {
+                $count++;
+                $domingos[] = $dia;
+            }
+        }
+    }
+    
+    return ['count' => $count, 'dias' => $domingos];
+}
+
+// ============================================
+// 3. FUNÇÕES PARA CÁLCULO DE EXCEDENTES
+// ============================================
+
+function contar_dias_trabalho_normal($mes, $ano, $feriados) {
+    $dias_trabalho = 0;
+    $dias_no_mes = cal_days_in_month(CAL_GREGORIAN, $mes, $ano);
+    
+    for ($dia = 1; $dia <= $dias_no_mes; $dia++) {
+        $data = sprintf("%04d-%02d-%02d", $ano, $mes, $dia);
+        $dia_semana = date('N', strtotime($data));
+        
+        if ($dia_semana >= 1 && $dia_semana <= 5 && !in_array($data, $feriados)) {
+            $dias_trabalho++;
+        }
+    }
+    
+    return $dias_trabalho;
+}
+
+function contar_dias_trabalho_turnos($mes, $ano, $turno, $inicios_turnos, $estrutura_ciclo, $feriados) {
+    if (empty($turno)) return 0;
+    
+    $dias_trabalho = 0;
+    $dias_no_mes = cal_days_in_month(CAL_GREGORIAN, $mes, $ano);
+    
+    for ($dia = 1; $dia <= $dias_no_mes; $dia++) {
+        $data = sprintf("%04d-%02d-%02d", $ano, $mes, $dia);
+        $dia_semana = date('N', strtotime($data));
+        
+        if (in_array($data, $feriados)) {
+            continue;
+        }
+        
+        if ($dia_semana == 7) {
+            $status = get_day_status_simplificado($data, $turno, $inicios_turnos, $estrutura_ciclo);
+            if ($status['status'] === 'Tarde') {
+                continue;
+            }
+        }
+        
+        $status = get_day_status_simplificado($data, $turno, $inicios_turnos, $estrutura_ciclo);
+        if (strpos($status['status'], 'Folga') === false && $status['status'] !== '') {
+            $dias_trabalho++;
+        }
+    }
+    
+    return $dias_trabalho;
+}
+
+function calcular_excedentes_mensais($mes, $ano, $turno, $inicios_turnos, $estrutura_ciclo, $feriados) {
+    if (empty($turno)) return [
+        'excedentes' => 0,
+        'dias_normais' => 0,
+        'dias_turnos' => 0
+    ];
+    
+    $dias_normais = contar_dias_trabalho_normal($mes, $ano, $feriados);
+    $dias_turnos = contar_dias_trabalho_turnos($mes, $ano, $turno, $inicios_turnos, $estrutura_ciclo, $feriados);
+    $excedentes = $dias_turnos - $dias_normais;
+    
+    return [
+        'excedentes' => $excedentes,
+        'dias_normais' => $dias_normais,
+        'dias_turnos' => $dias_turnos
+    ];
+}
+
+function calcular_excedentes_anuais($ano, $turno, $inicios_turnos, $estrutura_ciclo, $feriados) {
+    if (empty($turno)) return 0;
+    
+    $total_excedentes = 0;
+    for ($mes = 1; $mes <= 12; $mes++) {
+        $resultado = calcular_excedentes_mensais($mes, $ano, $turno, $inicios_turnos, $estrutura_ciclo, $feriados);
+        $total_excedentes += $resultado['excedentes'];
+    }
+    
+    return $total_excedentes;
+}
+
+// ============================================
+// 4. ESTATÍSTICA DOS 4 TURNOS (2000-2040)
+// ============================================
+
+function calcular_estatistica_turnos($ano_inicio, $ano_fim) {
+    global $inicios_turnos, $estrutura_ciclo;
+    
+    $turnos = ['a', 'b', 'c', 'd'];
+    $estatisticas = [];
+    
+    foreach ($turnos as $turno_letra) {
+        $total_excedentes = 0;
+        for ($ano = $ano_inicio; $ano <= $ano_fim; $ano++) {
+            $feriados_ano = get_feriados_portugal($ano);
+            $total_excedentes += calcular_excedentes_anuais($ano, $turno_letra, $inicios_turnos, $estrutura_ciclo, $feriados_ano);
+        }
+        $estatisticas[$turno_letra] = $total_excedentes;
+    }
+    
+    return $estatisticas;
+}
+
+// ============================================
+// 5. CÁLCULOS PARA O MÊS ATUAL
+// ============================================
+
+$ano_atual = (int)substr($mes_atual, 0, 4);
+$mes_atual_num = (int)substr($mes_atual, 5, 2);
+$feriados_ano = get_feriados_portugal($ano_atual);
+
+$resultado_mes = calcular_excedentes_mensais($mes_atual_num, $ano_atual, $turno, $inicios_turnos, $estrutura_ciclo, $feriados_ano);
+$excedentes_mes = $resultado_mes['excedentes'];
+$dias_normais_mes = $resultado_mes['dias_normais'];
+$dias_turnos_mes = $resultado_mes['dias_turnos'];
+
+$excedentes_ano = 0;
+if (!empty($turno)) {
+    for ($mes = 1; $mes <= $mes_atual_num; $mes++) {
+        $resultado = calcular_excedentes_mensais($mes, $ano_atual, $turno, $inicios_turnos, $estrutura_ciclo, $feriados_ano);
+        $excedentes_ano += $resultado['excedentes'];
+    }
+}
+
+$domingos_info = contar_domingos_tarde($mes_atual_num, $ano_atual, $turno, $inicios_turnos, $estrutura_ciclo);
+$domingos_tarde = $domingos_info['count'];
+$dias_domingos_tarde = $domingos_info['dias'];
+
+// ============================================
+// 6. EXCEDENTES ANUAIS E ESTATÍSTICA
+// ============================================
+
+$excedentes_anuais = [];
+if (!empty($turno)) {
+    for ($ano = 2000; $ano <= 2040; $ano++) {
+        $feriados_ano_calc = get_feriados_portugal($ano);
+        $excedentes_anuais[$ano] = calcular_excedentes_anuais($ano, $turno, $inicios_turnos, $estrutura_ciclo, $feriados_ano_calc);
+    }
+}
+
+// Calcular estatística dos 4 turnos
+$estatistica_turnos = calcular_estatistica_turnos(2000, 2040);
+
+// Encontrar o melhor turno (menos excedentes)
+$melhor_turno = array_keys($estatistica_turnos, min($estatistica_turnos))[0];
+$pior_turno = array_keys($estatistica_turnos, max($estatistica_turnos))[0];
+?>
+
+<!-- ========================================== -->
+<!-- CARD PRINCIPAL                             -->
+<!-- ========================================== -->
+
+<div class="card shadow-sm border-0 mx-auto mb-4" style="max-width: 700px;">
     <div class="card-header bg-primary text-white text-center">
         <h5 class="mb-0">
             <i class="fas fa-gift me-2"></i>Feriados de <?= $mes_nome ?>
+            <?php if (!empty($feriados_do_mes)): ?>
+                <span class="badge bg-light text-dark ms-2">
+                    <?= count($feriados_do_mes) ?> feriados
+                </span>
+            <?php endif; ?>
         </h5>
     </div>
-    <div class="card-body p-1">
-        <div class="row">
-            <?php foreach ($feriados_do_mes as $feriado): ?>
-                <?php 
-                $feriado_info = $nomes_feriados[$feriado] ?? ['nome' => 'Feriado', 'tipo' => 'Desconhecido'];
-                $dia_feriado = date('d', strtotime($feriado));
-                $tipo_cor = [
-                    'Nacional' => 'danger',
-                    'Religioso' => 'primary', 
-                    'Municipal' => 'success'
-                ];
-                ?>
-                <div class="col-md-6 mb-2">
-                    <div class="d-flex align-items-center p-2 border rounded">
-                        <span class="badge bg-<?= $tipo_cor[$feriado_info['tipo']] ?? 'secondary' ?> me-2">
-                            <?= $dia_feriado ?>
+    <div class="card-body p-3">
+        
+        <!-- ========================================== -->
+        <!-- 1. LISTA DE FERIADOS                      -->
+        <!-- ========================================== -->
+        <div class="row g-2 mb-3">
+            <?php if (empty($feriados_do_mes)): ?>
+                <div class="col-12 text-center text-muted py-2">
+                    <i class="fas fa-calendar-times me-1"></i>
+                    Nenhum feriado neste mês
+                </div>
+            <?php else: ?>
+                <?php foreach ($feriados_do_mes as $feriado): ?>
+                    <?php 
+                    $feriado_info = $nomes_feriados[$feriado] ?? ['nome' => 'Feriado', 'tipo' => 'Desconhecido'];
+                    $dia_feriado = date('d', strtotime($feriado));
+                    $tipo_cor = [
+                        'Nacional' => 'danger',
+                        'Religioso' => 'primary', 
+                        'Municipal' => 'success'
+                    ];
+                    ?>
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center p-2 border rounded">
+                            <span class="badge bg-<?= $tipo_cor[$feriado_info['tipo']] ?? 'secondary' ?> me-2">
+                                <?= $dia_feriado ?>
+                            </span>
+                            <div>
+                                <div class="fw-bold"><?= $feriado_info['nome'] ?></div>
+                                <small class="text-muted"><?= $feriado_info['tipo'] ?></small>
+                            </div>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            <?php endif; ?>
+        </div>
+        
+        <!-- ========================================== -->
+        <!-- 2. TEXTO DESCRITIVO                       -->
+        <!-- ========================================== -->
+        <?php if (!empty($turno)): ?>
+        <div class="alert alert-info mb-3">
+            <div class="d-flex align-items-start">
+                <i class="fas fa-info-circle fa-2x me-3 mt-1"></i>
+                <div>
+                    <h6 class="alert-heading fw-bold mb-1">📋 O que são excedentes?</h6>
+                    <p class="mb-1 small">
+                        <strong>Excedentes</strong> são os dias de trabalho adicionais no regime de 
+                        <strong>turnos rotativos</strong> em comparação com o <strong>horário normal</strong> 
+                        (8h/dia, de 2ª a 6ª feira).
+                    </p>
+                    <p class="mb-1 small">
+                        <i class="fas fa-calendar-alt me-1"></i>
+                        <span class="text-danger">Feriados e domingos com turno de TARDE</span> 
+                        <strong>não</strong> são contabilizados, pois são opcionais.
+                    </p>
+                    <p class="mb-0 small">
+                        <span class="badge bg-warning text-dark mt-1">
+                            <i class="fas fa-clock me-1"></i>
+                            <?= $domingos_tarde ?> domingo<?= $domingos_tarde != 1 ? 's' : '' ?> com turno de TARDE neste mês (opcionais)
+                            <?php if ($domingos_tarde > 0): ?>
+                                <span class="ms-1">- Dias: <?= implode(', ', $dias_domingos_tarde) ?></span>
+                            <?php endif; ?>
                         </span>
+                        <span class="badge bg-info text-white mt-1 ms-1">
+                            <i class="fas fa-sun me-1"></i>
+                            Domingos com Manhã/Noite são dias normais
+                        </span>
+                    </p>
+                </div>
+            </div>
+        </div>
+        <?php endif; ?>
+        
+        <!-- ========================================== -->
+        <!-- 3. EXCEDENTES DO MÊS E ACUMULADO          -->
+        <!-- ========================================== -->
+        <?php if (!empty($turno)): ?>
+        <div class="row g-2 mb-3">
+            <div class="col-6">
+                <div class="p-3 border rounded text-center bg-light h-100">
+                    <small class="text-muted d-block">
+                        <i class="fas fa-calendar-month me-1"></i>
+                        Excedentes neste mês
+                    </small>
+                    <strong class="fs-2 <?= $excedentes_mes >= 0 ? 'text-success' : 'text-danger' ?>">
+                        <?= $excedentes_mes ?>
+                    </strong>
+                    <?php if ($excedentes_mes > 0): ?>
+                        <i class="fas fa-plus-circle text-success ms-1" title="Dias a mais"></i>
+                    <?php elseif ($excedentes_mes < 0): ?>
+                        <i class="fas fa-minus-circle text-danger ms-1" title="Dias a menos"></i>
+                    <?php else: ?>
+                        <i class="fas fa-check-circle text-primary ms-1" title="Sem excedentes"></i>
+                    <?php endif; ?>
+                    <div class="mt-1 small">
+                        <span class="badge bg-success">Normal: <?= $dias_normais_mes ?></span>
+                        <span class="badge bg-primary">Turnos: <?= $dias_turnos_mes ?></span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="p-3 border rounded text-center bg-light h-100">
+                    <small class="text-muted d-block">
+                        <i class="fas fa-calendar-day me-1"></i>
+                        Acumulado em <?= $ano_atual ?>
+                    </small>
+                    <strong class="fs-2 <?= $excedentes_ano >= 0 ? 'text-success' : 'text-danger' ?>">
+                        <?= $excedentes_ano ?>
+                    </strong>
+                    <i class="fas fa-arrow-up ms-1 text-primary" title="Desde 1 de janeiro"></i>
+                    <div class="mt-1 small">
+                        <span class="text-muted">Desde 1 de janeiro</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <?php endif; ?>
+        
+        <!-- ========================================== -->
+        <!-- 4. DROPDOWN: EXCEDENTES ANUAIS (2000-2040)-->
+        <!-- ========================================== -->
+        <?php if (!empty($turno)): ?>
+        <div class="mt-3">
+            <div class="d-flex align-items-center gap-2 mb-2">
+                <i class="fas fa-chart-line text-primary"></i>
+                <h6 class="mb-0 fw-bold">Excedentes Anuais</h6>
+                <span class="badge bg-secondary ms-2">2000 - 2040</span>
+            </div>
+            
+            <div class="dropdown w-100">
+                <button class="btn btn-outline-primary w-100 dropdown-toggle text-start" 
+                        type="button" 
+                        id="anoDropdown" 
+                        data-toggle="dropdown"
+                        aria-haspopup="true"
+                        aria-expanded="false">
+                    <i class="fas fa-calendar-alt me-2"></i>
+                    <span id="anoSelecionado"><?= $ano_atual ?></span>
+                    <span class="badge <?= (($excedentes_anuais[$ano_atual] ?? 0) > 0) ? 'bg-warning text-dark' : ((($excedentes_anuais[$ano_atual] ?? 0) < 0) ? 'bg-danger text-white' : 'bg-success') ?> ms-2" id="excedenteAnoSelecionado">
+                        <?= $excedentes_anuais[$ano_atual] ?? 0 ?> excedentes
+                    </span>
+                </button>
+                <div class="dropdown-menu w-100" aria-labelledby="anoDropdown" style="max-height: 300px; overflow-y: auto;">
+                    <?php foreach ($excedentes_anuais as $ano => $excedentes): ?>
+                        <a class="dropdown-item d-flex justify-content-between align-items-center <?= ($ano == $ano_atual) ? 'active' : '' ?>" 
+                           href="#" 
+                           data-ano="<?= $ano ?>" 
+                           data-excedentes="<?= $excedentes ?>">
+                            <span>
+                                <strong><?= $ano ?></strong>
+                                <?php if ($ano == date('Y')): ?>
+                                    <span class="badge bg-info ms-1">Atual</span>
+                                <?php endif; ?>
+                            </span>
+                            <span class="badge <?= $excedentes > 0 ? 'bg-warning text-dark' : ($excedentes < 0 ? 'bg-danger text-white' : 'bg-success') ?>">
+                                <?= $excedentes ?> excedente<?= $excedentes != 1 ? 's' : '' ?>
+                            </span>
+                        </a>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+        </div>
+        <?php endif; ?>
+        
+        <!-- ========================================== -->
+        <!-- 5. ESTATÍSTICA DOS 4 TURNOS (2000-2040)   -->
+        <!-- ========================================== -->
+        <?php if (!empty($turno)): ?>
+        <div class="mt-3">
+            <div class="d-flex align-items-center gap-2 mb-2">
+                <i class="fas fa-chart-pie text-success"></i>
+                <h6 class="mb-0 fw-bold">Estatística dos Turnos (2000-2040)</h6>
+            </div>
+            
+            <div class="row g-2">
+                <?php 
+                $cores = [
+                    'a' => 'danger',
+                    'b' => 'primary', 
+                    'c' => 'success',
+                    'd' => 'warning'
+                ];
+                $nomes = [
+                    'a' => 'Turno A',
+                    'b' => 'Turno B', 
+                    'c' => 'Turno C',
+                    'd' => 'Turno D'
+                ];
+                $max_valor = max($estatistica_turnos);
+                $min_valor = min($estatistica_turnos);
+                ?>
+                
+                <?php foreach ($estatistica_turnos as $letra => $total): ?>
+                    <?php 
+                    $is_melhor = ($total == $min_valor);
+                    $is_pior = ($total == $max_valor && $max_valor != $min_valor);
+                    $is_selecionado = ($letra == $turno);
+                    ?>
+                    <div class="col-6 col-md-3">
+                        <div class="p-2 border rounded text-center <?= $is_selecionado ? 'border-primary border-2' : '' ?>" 
+                             style="background: <?= $is_selecionado ? '#f0f7ff' : 'white' ?>;">
+                            <div class="fw-bold <?= $is_melhor ? 'text-success' : ($is_pior ? 'text-danger' : '') ?>">
+                                <?= strtoupper($letra) ?>
+                                <?php if ($is_melhor): ?>
+                                    <i class="fas fa-crown text-success" title="Melhor turno"></i>
+                                <?php endif; ?>
+                                <?php if ($is_pior): ?>
+                                    <i class="fas fa-skull text-danger" title="Pior turno"></i>
+                                <?php endif; ?>
+                                <?php if ($is_selecionado): ?>
+                                    <i class="fas fa-check-circle text-primary" title="Selecionado"></i>
+                                <?php endif; ?>
+                            </div>
+                            <div class="small">
+                                <span class="badge bg-<?= $cores[$letra] ?? 'secondary' ?>">
+                                    <?= $total ?> excedentes
+                                </span>
+                            </div>
+                            <div class="mt-1 small text-muted">
+                                <?php 
+                                $percentual = ($max_valor > 0) ? round(($total / $max_valor) * 100) : 0;
+                                ?>
+                                <div class="progress" style="height: 4px;">
+                                    <div class="progress-bar bg-<?= $cores[$letra] ?? 'secondary' ?>" 
+                                         role="progressbar" 
+                                         style="width: <?= $percentual ?>%;" 
+                                         aria-valuenow="<?= $percentual ?>" 
+                                         aria-valuemin="0" 
+                                         aria-valuemax="100">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+            
+            <!-- Legenda da estatística -->
+            <div class="mt-2 d-flex flex-wrap justify-content-center gap-3 small text-muted">
+                <span><i class="fas fa-crown text-success me-1"></i> Melhor turno (menos excedentes)</span>
+                <span><i class="fas fa-skull text-danger me-1"></i> Pior turno (mais excedentes)</span>
+                <span><i class="fas fa-check-circle text-primary me-1"></i> Turno selecionado</span>
+            </div>
+        </div>
+        <?php endif; ?>
+        
+        <!-- ========================================== -->
+        <!-- NOTA FINAL                                -->
+        <!-- ========================================== -->
+        <div class="mt-3 p-2 bg-light rounded small text-muted text-center border">
+            <i class="fas fa-info-circle me-1 text-info"></i>
+            <strong>Cálculo dos excedentes:</strong> 
+            Dias trabalhados em turnos - Dias normais (2ª a 6ª feira, exceto feriados). 
+            <span class="text-danger">Feriados e domingos com turno de TARDE</span> 
+            não são contabilizados (são opcionais).
+            <br>
+            <span class="text-primary">Domingos com Manhã ou Noite são dias normais de trabalho.</span>
+            <br>
+            <span class="text-muted">Turno selecionado: <strong><?= strtoupper($turno) ?></strong></span>
+            <br>
+            <span class="text-muted small">
+                <i class="fas fa-chart-bar me-1"></i>
+                Melhor turno (2000-2040): <strong><?= strtoupper($melhor_turno) ?></strong> 
+                (<?= $estatistica_turnos[$melhor_turno] ?> excedentes)
+                <?php if ($pior_turno != $melhor_turno): ?>
+                    • Pior: <strong><?= strtoupper($pior_turno) ?></strong> 
+                    (<?= $estatistica_turnos[$pior_turno] ?> excedentes)
+                <?php endif; ?>
+            </span>
+        </div>
+        
+    </div>
+</div>
+
+<!-- ========================================== -->
+<!-- SCRIPT PARA O DROPDOWN (CORRIGIDO)        -->
+<!-- ========================================== -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('Dropdown script carregado!');
+    
+    // Elementos do dropdown
+    const dropdownItems = document.querySelectorAll('.dropdown-item[data-ano]');
+    const anoSelecionadoSpan = document.getElementById('anoSelecionado');
+    const excedenteAnoSelecionadoSpan = document.getElementById('excedenteAnoSelecionado');
+    const dropdownButton = document.querySelector('#anoDropdown');
+    const dropdownMenu = document.querySelector('.dropdown-menu');
+    
+    console.log('Itens do dropdown:', dropdownItems.length);
+    
+    // Função para fechar o dropdown
+    function fecharDropdown() {
+        if (dropdownMenu) {
+            dropdownMenu.classList.remove('show');
+            dropdownMenu.style.display = 'none';
+        }
+        if (dropdownButton) {
+            dropdownButton.setAttribute('aria-expanded', 'false');
+        }
+    }
+    
+    // Função para abrir o dropdown
+    function abrirDropdown() {
+        if (dropdownMenu) {
+            dropdownMenu.classList.add('show');
+            dropdownMenu.style.display = 'block';
+        }
+        if (dropdownButton) {
+            dropdownButton.setAttribute('aria-expanded', 'true');
+        }
+    }
+    
+    // Toggle do dropdown ao clicar no botão
+    if (dropdownButton && dropdownMenu) {
+        dropdownButton.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            if (dropdownMenu.classList.contains('show')) {
+                fecharDropdown();
+            } else {
+                abrirDropdown();
+            }
+        });
+        
+        // Fechar ao clicar fora
+        document.addEventListener('click', function(e) {
+            if (!dropdownButton.contains(e.target) && !dropdownMenu.contains(e.target)) {
+                fecharDropdown();
+            }
+        });
+        
+        // Fechar ao clicar em ESC
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                fecharDropdown();
+            }
+        });
+    }
+    
+    // Evento de clique nos itens do dropdown
+    dropdownItems.forEach(item => {
+        item.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            const ano = this.dataset.ano;
+            const excedentes = parseInt(this.dataset.excedentes);
+            
+            console.log('Ano selecionado:', ano, 'Excedentes:', excedentes);
+            
+            // Atualizar o botão
+            anoSelecionadoSpan.textContent = ano;
+            excedenteAnoSelecionadoSpan.textContent = excedentes + ' excedentes';
+            
+            // Atualizar a cor do badge
+            if (excedentes > 0) {
+                excedenteAnoSelecionadoSpan.className = 'badge bg-warning text-dark ms-2';
+            } else if (excedentes < 0) {
+                excedenteAnoSelecionadoSpan.className = 'badge bg-danger text-white ms-2';
+            } else {
+                excedenteAnoSelecionadoSpan.className = 'badge bg-success ms-2';
+            }
+            
+            // Atualizar a classe active
+            dropdownItems.forEach(el => el.classList.remove('active'));
+            this.classList.add('active');
+            
+            // Fechar o dropdown
+            fecharDropdown();
+        });
+    });
+    
+    // Inicializar com o ano atual visível
+    const anoAtual = '<?= $ano_atual ?>';
+    const itemAtual = document.querySelector(`.dropdown-item[data-ano="${anoAtual}"]`);
+    if (itemAtual) {
+        itemAtual.classList.add('active');
+    }
+});
+</script>
+
+<!-- ========================================== -->
+<!-- CSS PARA O DROPDOWN                        -->
+<!-- ========================================== -->
+<style>
+.dropdown-menu {
+    max-height: 300px;
+    overflow-y: auto;
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 1000;
+    width: 100%;
+    background: white;
+    border: 1px solid #dee2e6;
+    border-radius: 0.375rem;
+    box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.15);
+    padding: 0.5rem 0;
+}
+
+.dropdown-menu.show {
+    display: block !important;
+}
+
+.dropdown-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 1rem;
+    color: #212529;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.dropdown-item:hover {
+    background-color: #e9ecef;
+}
+
+.dropdown-item.active {
+    background-color: #0d6efd;
+    color: white;
+}
+
+.dropdown-item.active .badge {
+    color: white !important;
+}
+
+.dropdown-item .badge {
+    font-size: 0.75rem;
+}
+
+.progress {
+    background-color: #e9ecef;
+    border-radius: 2px;
+}
+
+.progress-bar {
+    border-radius: 2px;
+    transition: width 0.3s ease;
+}
+</style>
+
+
+
+
+<!-- ///////////////////////////////////////////////////////////DICAS //////////////////////////////////////////////////////////// ?>
+ <!-- ========================================== -->
+<!-- CURIOSIDADES SOBRE TRABALHO POR TURNOS      -->
+<!-- ========================================== -->
+<div class="card shadow-sm border-0 mx-auto mb-4" style="max-width: 700px;">
+    <div class="card-header bg-secondary text-white text-center">
+        <h5 class="mb-0">
+            <i class="fas fa-lightbulb me-2"></i>Curiosidades sobre o Trabalho por Turnos na Europa
+        </h5>
+    </div>
+    <div class="card-body p-3">
+        <div class="row g-3">
+            
+            <!-- Curiosidade 1 -->
+            <div class="col-md-6">
+                <div class="p-3 border rounded h-100 bg-light">
+                    <div class="d-flex align-items-start">
+                        <span class="badge bg-primary rounded-circle me-2" style="width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem;">1</span>
                         <div>
-                            <div class="fw-bold"><?= $feriado_info['nome'] ?></div>
-                            <small class="text-muted"><?= $feriado_info['tipo'] ?></small>
+                            <h6 class="mb-1 fw-bold">🇸🇪 Suécia - Noite Vale Ouro</h6>
+                            <p class="small text-muted mb-0">
+                                O trabalho noturno na Suécia pode ser compensado com um suplemento de até 
+                                <span class="fw-bold text-warning">76%</span> do valor/hora normal. 
+                                Um trabalhador que faça noite recebe quase o dobro!
+                            </p>
                         </div>
                     </div>
                 </div>
-            <?php endforeach; ?>
+            </div>
+            
+            <!-- Curiosidade 2 -->
+            <div class="col-md-6">
+                <div class="p-3 border rounded h-100 bg-light">
+                    <div class="d-flex align-items-start">
+                        <span class="badge bg-primary rounded-circle me-2" style="width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem;">2</span>
+                        <div>
+                            <h6 class="mb-1 fw-bold">🇳🇱 Países Baixos - 90-90-100</h6>
+                            <p class="small text-muted mb-0">
+                                Esquema inovador: trabalhar <span class="fw-bold text-primary">90%</span> do tempo, 
+                                receber <span class="fw-bold text-primary">90%</span> do salário, mas manter 
+                                <span class="fw-bold text-success">100%</span> da pensão. 
+                                Uma forma inteligente de prolongar a carreira!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Curiosidade 3 -->
+            <div class="col-md-6">
+                <div class="p-3 border rounded h-100 bg-light">
+                    <div class="d-flex align-items-start">
+                        <span class="badge bg-primary rounded-circle me-2" style="width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem;">3</span>
+                        <div>
+                            <h6 class="mb-1 fw-bold">🇩🇪 Alemanha - Semana Mais Curta</h6>
+                            <p class="small text-muted mb-0">
+                                Muitos trabalhadores alemães em regime de turnos têm uma semana de trabalho de 
+                                <span class="fw-bold text-primary">35 horas</span>, 
+                                significativamente menos que as 40 horas habituais. 
+                                Mais tempo para a família e descanso!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Curiosidade 4 -->
+            <div class="col-md-6">
+                <div class="p-3 border rounded h-100 bg-light">
+                    <div class="d-flex align-items-start">
+                        <span class="badge bg-primary rounded-circle me-2" style="width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem;">4</span>
+                        <div>
+                            <h6 class="mb-1 fw-bold">🇳🇴 Noruega - Noites Mais Curtas</h6>
+                            <p class="small text-muted mb-0">
+                                Os turnos noturnos na Noruega têm entre 
+                                <span class="fw-bold text-primary">30 a 33 horas</span> semanais, 
+                                contra as 40 horas do horário normal. 
+                                Uma proteção contra o desgaste do trabalho noturno.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Curiosidade 5 -->
+            <div class="col-md-6">
+                <div class="p-3 border rounded h-100 bg-light">
+                    <div class="d-flex align-items-start">
+                        <span class="badge bg-primary rounded-circle me-2" style="width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem;">5</span>
+                        <div>
+                            <h6 class="mb-1 fw-bold">🇵🇹 Portugal - Feriado de 24h</h6>
+                            <p class="small text-muted mb-0">
+                                Em Portugal, um acórdão do Supremo Tribunal de Justiça estabeleceu que 
+                                o dia de feriado para trabalhadores por turnos abrange 
+                                <span class="fw-bold text-success">0h às 24h</span>, 
+                                garantindo o descanso completo.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Curiosidade 6 -->
+            <div class="col-md-6">
+                <div class="p-3 border rounded h-100 bg-light">
+                    <div class="d-flex align-items-start">
+                        <span class="badge bg-primary rounded-circle me-2" style="width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem;">6</span>
+                        <div>
+                            <h6 class="mb-1 fw-bold">🇪🇺 Europa - Subsídio de Férias</h6>
+                            <p class="small text-muted mb-0">
+                                Nos Países Baixos, é comum receber um subsídio de férias de 
+                                <span class="fw-bold text-primary">8%</span> do salário anual, 
+                                enquanto em Portugal o subsídio de férias é de 
+                                <span class="fw-bold text-primary">100%</span> do salário mensal.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Curiosidade 7 -->
+            <div class="col-12">
+                <div class="p-3 border rounded bg-primary text-white">
+                    <div class="d-flex align-items-start">
+                        <i class="fas fa-gem fa-2x me-3"></i>
+                        <div>
+                            <h6 class="mb-1 fw-bold">💡 Sabia que...?</h6>
+                            <p class="small mb-0">
+                                O trabalho por turnos é uma realidade para cerca de <strong>20%</strong> dos trabalhadores europeus. 
+                                Os países nórdicos e da Europa Central são os que oferecem as melhores condições, 
+                                com compensações financeiras generosas e esquemas inovadores que protegem a 
+                                <strong>saúde</strong>, a <strong>vida familiar</strong> e a 
+                                <strong>sustentabilidade da carreira</strong>.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
         </div>
     </div>
 </div>
-<?php endif; ?>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- ========================================== -->
+<!-- CONSEQUÊNCIAS DO TRABALHO POR TURNOS       -->
+<!-- ========================================== -->
+<div class="card shadow-sm border-0 mx-auto mb-4" style="max-width: 700px;">
+    <div class="card-header bg-danger text-white text-center">
+        <h5 class="mb-0">
+            <i class="fas fa-heartbeat me-2"></i>Saúde e Trabalho por Turnos: O que diz a Ciência
+        </h5>
+    </div>
+    <div class="card-body p-3">
+        
+        <!-- Introdução -->
+        <div class="alert alert-light border mb-3">
+            <p class="mb-0 small">
+                <i class="fas fa-info-circle text-info me-1"></i>
+                O trabalho por turnos, especialmente noturno, interfere com o 
+                <strong>ritmo circadiano</strong> - o "relógio biológico" que regula o sono, 
+                a temperatura corporal e a produção de hormonas. Esta perturbação tem 
+                consequências significativas para a saúde física e mental.
+            </p>
+        </div>
+        
+        <div class="row g-2">
+            
+            <!-- Consequência 1: Sono -->
+            <div class="col-md-6">
+                <div class="p-3 border rounded h-100">
+                    <div class="d-flex align-items-start">
+                        <span class="badge bg-danger rounded-circle me-2" style="width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem;">1</span>
+                        <div>
+                            <h6 class="mb-1 fw-bold text-danger">😴 Distúrbios do Sono</h6>
+                            <p class="small text-muted mb-0">
+                                Os trabalhadores por turnos têm <strong>2 a 3 vezes mais</strong> 
+                                probabilidade de sofrer de insónia e outros distúrbios do sono. 
+                                O sono diurno é mais curto (cerca de <strong>5-6 horas</strong>) e menos reparador.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Consequência 2: Doenças Cardiovasculares -->
+            <div class="col-md-6">
+                <div class="p-3 border rounded h-100">
+                    <div class="d-flex align-items-start">
+                        <span class="badge bg-danger rounded-circle me-2" style="width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem;">2</span>
+                        <div>
+                            <h6 class="mb-1 fw-bold text-danger">❤️ Doenças Cardiovasculares</h6>
+                            <p class="small text-muted mb-0">
+                                O risco de <strong>doenças cardíacas</strong> aumenta em 
+                                <span class="fw-bold text-warning">40%</span> e o de 
+                                <strong>AVC</strong> em <span class="fw-bold text-warning">30%</span> 
+                                nos trabalhadores por turnos noturnos. A pressão arterial e os 
+                                níveis de colesterol tendem a aumentar.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Consequência 3: Problemas Digestivos -->
+            <div class="col-md-6">
+                <div class="p-3 border rounded h-100">
+                    <div class="d-flex align-items-start">
+                        <span class="badge bg-danger rounded-circle me-2" style="width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem;">3</span>
+                        <div>
+                            <h6 class="mb-1 fw-bold text-danger">🍽️ Problemas Digestivos</h6>
+                            <p class="small text-muted mb-0">
+                                A alteração dos horários das refeições provoca 
+                                <strong>azia, gastrite, úlceras</strong> e síndrome do intestino irritável. 
+                                A alimentação tende a ser menos saudável e mais rica em gorduras e açúcares.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Consequência 4: Saúde Mental -->
+            <div class="col-md-6">
+                <div class="p-3 border rounded h-100">
+                    <div class="d-flex align-items-start">
+                        <span class="badge bg-danger rounded-circle me-2" style="width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem;">4</span>
+                        <div>
+                            <h6 class="mb-1 fw-bold text-danger">🧠 Saúde Mental</h6>
+                            <p class="small text-muted mb-0">
+                                A probabilidade de desenvolver <strong>depressão</strong> é 
+                                <span class="fw-bold text-warning">42%</span> maior. 
+                                A ansiedade, o isolamento social e a irritabilidade são 
+                                sintomas comuns. O "jet lag social" afeta as relações pessoais.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Consequência 5: Risco de Cancro -->
+            <div class="col-md-6">
+                <div class="p-3 border rounded h-100">
+                    <div class="d-flex align-items-start">
+                        <span class="badge bg-danger rounded-circle me-2" style="width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem;">5</span>
+                        <div>
+                            <h6 class="mb-1 fw-bold text-danger">⚠️ Risco de Cancro</h6>
+                            <p class="small text-muted mb-0">
+                                A Organização Mundial de Saúde (OMS) classifica o 
+                                <strong>trabalho noturno</strong> como "provavelmente cancerígeno" 
+                                (Grupo 2A). O risco de <strong>cancro da mama</strong> e 
+                                <strong>cancro da próstata</strong> está aumentado.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Consequência 6: Metabolismo -->
+            <div class="col-md-6">
+                <div class="p-3 border rounded h-100">
+                    <div class="d-flex align-items-start">
+                        <span class="badge bg-danger rounded-circle me-2" style="width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem;">6</span>
+                        <div>
+                            <h6 class="mb-1 fw-bold text-danger">⚖️ Problemas Metabólicos</h6>
+                            <p class="small text-muted mb-0">
+                                O risco de <strong>diabetes tipo 2</strong> aumenta em 
+                                <span class="fw-bold text-warning">30%</span> e o de 
+                                <strong>obesidade</strong> em <span class="fw-bold text-warning">25%</span>. 
+                                A alteração do metabolismo da glucose e da leptina (hormona da saciedade) 
+                                favorece o ganho de peso.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+        
+        <!-- Fatores agravantes -->
+        <div class="mt-3 p-3 bg-light rounded border">
+            <h6 class="fw-bold mb-2"><i class="fas fa-exclamation-triangle text-warning me-2"></i>Fatores que agravam os riscos:</h6>
+            <div class="row g-2 small">
+                <div class="col-md-4">
+                    <span class="badge bg-secondary me-1">⏰</span> 
+                    <span class="text-muted">Antiguidade no regime</span>
+                </div>
+                <div class="col-md-4">
+                    <span class="badge bg-secondary me-1">🔄</span> 
+                    <span class="text-muted">Frequência da rotação</span>
+                </div>
+                <div class="col-md-4">
+                    <span class="badge bg-secondary me-1">🌙</span> 
+                    <span class="text-muted">Número de noites por mês</span>
+                </div>
+                <div class="col-md-4">
+                    <span class="badge bg-secondary me-1">👤</span> 
+                    <span class="text-muted">Idade (mais risco > 50 anos)</span>
+                </div>
+                <div class="col-md-4">
+                    <span class="badge bg-secondary me-1">💪</span> 
+                    <span class="text-muted">Condição física pré-existente</span>
+                </div>
+                <div class="col-md-4">
+                    <span class="badge bg-secondary me-1">🏠</span> 
+                    <span class="text-muted">Ambiente doméstico (crianças, ruído)</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mitigação / Recomendações -->
+        <div class="mt-3 p-3 border rounded bg-success text-white">
+            <div class="d-flex align-items-start">
+                <i class="fas fa-check-circle fa-2x me-3"></i>
+                <div>
+                    <h6 class="mb-1 fw-bold">💡 Como minimizar os riscos:</h6>
+                    <div class="row g-1 small">
+                        <div class="col-md-6">
+                            <i class="fas fa-moon me-1"></i> Garantir sono de qualidade (quarto escuro e silencioso)
+                        </div>
+                        <div class="col-md-6">
+                            <i class="fas fa-utensils me-1"></i> Refeições leves e regulares, evitar cafeína antes de dormir
+                        </div>
+                        <div class="col-md-6">
+                            <i class="fas fa-dumbbell me-1"></i> Praticar exercício físico regular (mas não antes de dormir)
+                        </div>
+                        <div class="col-md-6">
+                            <i class="fas fa-users me-1"></i> Manter vida social ativa e comunicar com a família
+                        </div>
+                        <div class="col-md-6">
+                            <i class="fas fa-stethoscope me-1"></i> Check-ups médicos regulares (pressão, colesterol, glicemia)
+                        </div>
+                        <div class="col-md-6">
+                            <i class="fas fa-calendar-check me-1"></i> Respeitar os dias de folga para recuperação
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Nota final -->
+        <div class="mt-2 text-center text-muted small">
+            <i class="fas fa-info-circle me-1 text-info"></i>
+            Fonte: Estudos da OMS, Agência Europeia para a Segurança e Saúde no Trabalho (EU-OSHA) e 
+            Sociedade Europeia do Sono.
+        </div>
+        
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
