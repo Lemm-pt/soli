@@ -81,8 +81,26 @@ $data_inserida = date('Y-m-d');
 $turno = '';
 
 // Determinar mês atual para navegação
-$mes_atual = isset($_GET['mes']) ? $_GET['mes'] : date('Y-m');
-$data_inserida = $mes_atual . '-01'; // Usar primeiro dia do mês para navegação
+// Mês atual do servidor
+$mes_hoje = date('Y-m');
+
+// Verificar se é navegação interna do calendário
+$navegacao_interna = isset($_GET['nav'])
+    && $_GET['nav'] === '1';
+
+// Validar o mês recebido
+$mes_url = $_GET['mes'] ?? '';
+
+$mes_valido = preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $mes_url);
+
+// Só respeitar o mês da URL na navegação interna
+if ($navegacao_interna && $mes_valido) {
+    $mes_atual = $mes_url;
+} else {
+    $mes_atual = $mes_hoje;
+}
+
+$data_inserida = $mes_atual . '-01';
 
 // VERIFICAR PRIORIDADE: 1. Parâmetro URL, 2. Cookie, 3. POST
 $turno = '';
@@ -147,15 +165,15 @@ $mes_anterior = date('Y-m', strtotime($mes_atual . '-01 -1 month'));
 $mes_seguinte = date('Y-m', strtotime($mes_atual . '-01 +1 month'));
 
 // Adicionar o turno aos links de navegação se estiver disponível
-$url_anterior = "?a=calendario&mes=" . $mes_anterior;
-$url_seguinte = "?a=calendario&mes=" . $mes_seguinte;
+$url_anterior = "?a=calendario&nav=1&mes=" . $mes_anterior;
+$url_seguinte = "?a=calendario&nav=1&mes=" . $mes_seguinte;
 
 if ($turno) {
     // 1. Adicione o turno primeiro como um parâmetro de query
     $url_anterior .= "&turno=" . $turno . '#resposta'; 
     $url_seguinte .= "&turno=" . $turno . '#resposta';
 }
-echo $url_anterior;
+
 
 // O link final será: ?a=calendario&mes=2025-10&turno=a#calendario-foco
 
@@ -203,11 +221,11 @@ function get_feriados_portugal($year) {
     $feriados[] = $year . '-08-19';   // Feriado Municipal de Esposende
     
     // Feriados móveis (Páscoa e relacionados)
-    $easter = easter_date($year);
-    $feriados[] = date('Y-m-d', $easter - (1 * 24 * 60 * 60)); // Sexta-feira Santa
-    $feriados[] = date('Y-m-d', $easter + (1 * 24 * 60 * 60));                      // Páscoa
-    $feriados[] = date('Y-m-d', $easter + (61 * 24 * 60 * 60)); // Corpo de Deus
-    $feriados[] = date('Y-m-d', $easter - (46 * 24 * 60 * 60)); // Carnaval
+    $easter = strtotime("+" . easter_days((int)$year) . " days", strtotime($year . "-03-21 12:00:00"));
+    $feriados[] = date('Y-m-d', strtotime("-2 days", $easter)); // Sexta-feira Santa
+    $feriados[] = date('Y-m-d', $easter);                      // Páscoa
+    $feriados[] = date('Y-m-d', strtotime("+60 days", $easter)); // Corpo de Deus
+    $feriados[] = date('Y-m-d', strtotime("-47 days", $easter)); // Carnaval
     
     return $feriados;
 }
@@ -230,11 +248,11 @@ function get_nomes_feriados($year) {
     );
     
     // Adicionar nomes para feriados móveis
-    $easter = easter_date($year);
-    $nomes[date('Y-m-d', $easter - (1 * 24 * 60 * 60))] = ['nome' => 'Sexta-feira Santa', 'tipo' => 'Religioso'];
-    $nomes[date('Y-m-d', $easter + (1 * 24 * 60 * 60))] = ['nome' => 'Páscoa', 'tipo' => 'Religioso'];
-    $nomes[date('Y-m-d', $easter + (61 * 24 * 60 * 60))] = ['nome' => 'Corpo de Deus', 'tipo' => 'Religioso'];
-    $nomes[date('Y-m-d', $easter - (46 * 24 * 60 * 60))] = ['nome' => 'Carnaval', 'tipo' => 'Nacional'];
+    $easter = strtotime("+" . easter_days((int)$year) . " days", strtotime($year . "-03-21 12:00:00"));
+    $nomes[date('Y-m-d', strtotime("-2 days", $easter))] = ['nome' => 'Sexta-feira Santa', 'tipo' => 'Religioso'];
+    $nomes[date('Y-m-d', $easter)] = ['nome' => 'Páscoa', 'tipo' => 'Religioso'];
+    $nomes[date('Y-m-d', strtotime("+60 days", $easter))] = ['nome' => 'Corpo de Deus', 'tipo' => 'Religioso'];
+    $nomes[date('Y-m-d', strtotime("-47 days", $easter))] = ['nome' => 'Carnaval', 'tipo' => 'Facultativo'];
     
     return $nomes;
 }
@@ -331,6 +349,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && !$erro) {
 
 
 <!-- FORMULÁRIO COM NAVEGAÇÃO ENTRE MESES -->
+
 <form action="?a=calendario#resposta" method="post" class="card shadow-lg border-0 mx-auto my-1" style="max-width: 500px;">
     <div class="card-body p-2">
 
@@ -722,15 +741,22 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && !$erro) {
 
 <script>
 function selecionarTurno(turnoSelecionado) {
-    // Obter o mês atual da URL
-    const urlParams = new URLSearchParams(window.location.search);
-    const mesAtual = urlParams.get('mes') || '<?= date("Y-m") ?>';
-    
-    // Construir nova URL com turno e mês
-    const novaURL = `?a=calendario&mes=${mesAtual}&turno=${turnoSelecionado}#calendario-foco`;
-    
-    // Redirecionar para a mesma página com o turno selecionado
-    window.location.href = novaURL;
+    const params = new URLSearchParams(window.location.search);
+
+    const mesAtual = params.get('nav') === '1'
+        ? params.get('mes')
+        : '<?= date("Y-m") ?>';
+
+    const novaURL = new URL(window.location.href);
+
+    novaURL.searchParams.set('a', 'calendario');
+    novaURL.searchParams.set('nav', '1');
+    novaURL.searchParams.set('mes', mesAtual);
+    novaURL.searchParams.set('turno', turnoSelecionado);
+
+    novaURL.hash = 'calendario-foco';
+
+    window.location.href = novaURL.toString();
 }
 
 // Função para definir um cookie
@@ -1800,26 +1826,27 @@ $pior_turno = array_keys($estatistica_turnos, max($estatistica_turnos))[0];
 <!-- ========================================== -->
 <!-- CARD PRINCIPAL                             -->
 <!-- ========================================== -->
-
 <div class="card shadow-sm border-0 mx-auto mb-4" style="max-width: 700px;">
-    <div class="card-header bg-primary text-white text-center">
-        <h5 class="mb-0">
-            <i class="fas fa-gift me-2"></i>Feriados de <?= $mes_nome ?>
+    <!-- Cabeçalho Principal -->
+    <div class="card-header bg-primary text-white text-center py-3">
+        <h5 class="mb-0 fw-bold">
+            <i class="fas fa-gift me-2"></i> <br> Feriados de <?= $mes_nome ?>
             <?php if (!empty($feriados_do_mes)): ?>
-                <span class="badge bg-light text-dark ms-2">
+                <span class="badge bg-light text-dark ms-2 align-middle">
                     <?= count($feriados_do_mes) ?> feriados
                 </span>
             <?php endif; ?>
         </h5>
     </div>
-    <div class="card-body p-3">
-        
+
+    <div class="card-body p-4">
+
         <!-- ========================================== -->
-        <!-- 1. LISTA DE FERIADOS                      -->
+        <!-- 1. LISTA DE FERIADOS                       -->
         <!-- ========================================== -->
-        <div class="row g-2 mb-3">
+        <div class="row g-3 mb-4">
             <?php if (empty($feriados_do_mes)): ?>
-                <div class="col-12 text-center text-muted py-2">
+                <div class="col-12 text-center text-muted py-3">
                     <i class="fas fa-calendar-times me-1"></i>
                     Nenhum feriado neste mês
                 </div>
@@ -1833,14 +1860,15 @@ $pior_turno = array_keys($estatistica_turnos, max($estatistica_turnos))[0];
                         'Religioso' => 'primary', 
                         'Municipal' => 'success'
                     ];
+                    $bg_badge = $tipo_cor[$feriado_info['tipo']] ?? 'secondary';
                     ?>
                     <div class="col-md-6">
-                        <div class="d-flex align-items-center p-2 border rounded">
-                            <span class="badge bg-<?= $tipo_cor[$feriado_info['tipo']] ?? 'secondary' ?> me-2">
+                        <div class="d-flex align-items-center p-3 border rounded h-100 bg-white">
+                            <span class="badge bg-<?= $bg_badge ?> me-3 fs-6 px-3 py-2">
                                 <?= $dia_feriado ?>
                             </span>
                             <div>
-                                <div class="fw-bold"><?= $feriado_info['nome'] ?></div>
+                                <div class="fw-bold text-dark"><?= $feriado_info['nome'] ?></div>
                                 <small class="text-muted"><?= $feriado_info['tipo'] ?></small>
                             </div>
                         </div>
@@ -1848,247 +1876,136 @@ $pior_turno = array_keys($estatistica_turnos, max($estatistica_turnos))[0];
                 <?php endforeach; ?>
             <?php endif; ?>
         </div>
-        
-        <!-- ========================================== -->
-        <!-- 2. TEXTO DESCRITIVO                       -->
-        <!-- ========================================== -->
+
+<details id="cal3-panel" <?= (isset($_GET['cal3nav']) && $_GET['cal3nav']==='1' && isset($_GET['mes3'])) ? 'open' : '' ?> class="border rounded bg-white text-dark mx-auto my-2 p-2" style="max-width:650px">
+<summary style="cursor:pointer;font-weight:bold">📅 Calendário de 3 turnos</summary>
+<?php require __DIR__ . '/calendario_3turnos.php'; ?>
+</details>
+<details class="border rounded bg-white text-dark mx-auto my-2 p-2" style="max-width:650px" id="game-panel">
+<summary style="cursor:pointer;font-weight:bold">🎮 Apanha as Bobinas 2.0</summary>
+<?php require __DIR__ . '/jogos_novos.php'; ?>
+</details>
+
         <?php if (!empty($turno)): ?>
-        <div class="alert alert-info mb-3">
-            <div class="d-flex align-items-start">
-                <i class="fas fa-info-circle fa-2x me-3 mt-1"></i>
-                <div>
-                    <h6 class="alert-heading fw-bold mb-1">📋 O que são excedentes?</h6>
-                    <p class="mb-1 small">
-                        <strong>Excedentes</strong> são os dias de trabalho adicionais no regime de 
-                        <strong>turnos rotativos</strong> em comparação com o <strong>horário normal</strong> 
-                        (8h/dia, de 2ª a 6ª feira).
-                    </p>
-                    <p class="mb-1 small">
-                        <i class="fas fa-calendar-alt me-1"></i>
-                        <span class="text-danger">Feriados e domingos com turno de TARDE</span> 
-                        <strong>não</strong> são contabilizados, pois são opcionais.
-                    </p>
-                    <p class="mb-0 small">
-                        <span class="badge bg-warning text-dark mt-1">
-                            <i class="fas fa-clock me-1"></i>
-                            <?= $domingos_tarde ?> domingo<?= $domingos_tarde != 1 ? 's' : '' ?> com turno de TARDE neste mês (opcionais)
-                            <?php if ($domingos_tarde > 0): ?>
-                                <span class="ms-1">- Dias: <?= implode(', ', $dias_domingos_tarde) ?></span>
-                            <?php endif; ?>
-                        </span>
-                        <span class="badge bg-info text-white mt-1 ms-1">
-                            <i class="fas fa-sun me-1"></i>
-                            Domingos com Manhã/Noite são dias normais
-                        </span>
-                    </p>
+            <!-- ========================================== -->
+
+            <!-- 2. EXCEDENTES DO MÊS E ACUMULADO           -->
+            <!-- ========================================== -->
+            <div class="card border rounded-3 overflow-hidden mb-4">
+                <div class="card-header bg-primary text-white text-center py-2">
+                    <h6 class="mb-0 fw-bold">
+                        <i class="fas fa-balance-scale me-2"></i> <br> Rotativo <span class="text-dark h3"> vs </span>  Normal
+                    </h6>
                 </div>
-            </div>
-        </div>
-        <?php endif; ?>
-        
-        <!-- ========================================== -->
-        <!-- 3. EXCEDENTES DO MÊS E ACUMULADO          -->
-        <!-- ========================================== -->
-        <?php if (!empty($turno)): ?>
-        <div class="row g-2 mb-3">
-            <div class="col-6">
-                <div class="p-3 border rounded text-center bg-light h-100">
-                    <small class="text-muted d-block">
-                        <i class="fas fa-calendar-month me-1"></i>
-                        Excedentes neste mês
-                    </small>
-                    <strong class="fs-2 <?= $excedentes_mes >= 0 ? 'text-success' : 'text-danger' ?>">
-                        <?= $excedentes_mes ?>
-                    </strong>
-                    <?php if ($excedentes_mes > 0): ?>
-                        <i class="fas fa-plus-circle text-success ms-1" title="Dias a mais"></i>
-                    <?php elseif ($excedentes_mes < 0): ?>
-                        <i class="fas fa-minus-circle text-danger ms-1" title="Dias a menos"></i>
-                    <?php else: ?>
-                        <i class="fas fa-check-circle text-primary ms-1" title="Sem excedentes"></i>
-                    <?php endif; ?>
-                    <div class="mt-1 small">
-                        <span class="badge bg-success">Normal: <?= $dias_normais_mes ?></span>
-                        <span class="badge bg-primary">Turnos: <?= $dias_turnos_mes ?></span>
-                    </div>
-                </div>
-            </div>
-            <div class="col-6">
-                <div class="p-3 border rounded text-center bg-light h-100">
-                    <small class="text-muted d-block">
-                        <i class="fas fa-calendar-day me-1"></i>
-                        Acumulado em <?= $ano_atual ?>
-                    </small>
-                    <strong class="fs-2 <?= $excedentes_ano >= 0 ? 'text-success' : 'text-danger' ?>">
-                        <?= $excedentes_ano ?>
-                    </strong>
-                    <i class="fas fa-arrow-up ms-1 text-primary" title="Desde 1 de janeiro"></i>
-                    <div class="mt-1 small">
-                        <span class="text-muted">Desde 1 de janeiro</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <?php endif; ?>
-        
-        <!-- ========================================== -->
-        <!-- 4. DROPDOWN: EXCEDENTES ANUAIS (2000-2040)-->
-        <!-- ========================================== -->
-        <?php if (!empty($turno)): ?>
-        <div class="mt-3">
-            <div class="d-flex align-items-center gap-2 mb-2">
-                <i class="fas fa-chart-line text-primary"></i>
-                <h6 class="mb-0 fw-bold">Excedentes Anuais</h6>
-                <span class="badge bg-secondary ms-2">2000 - 2040</span>
-            </div>
-            
-            <div class="dropdown w-100">
-                <button class="btn btn-outline-primary w-100 dropdown-toggle text-start" 
-                        type="button" 
-                        id="anoDropdown" 
-                        data-toggle="dropdown"
-                        aria-haspopup="true"
-                        aria-expanded="false">
-                    <i class="fas fa-calendar-alt me-2"></i>
-                    <span id="anoSelecionado"><?= $ano_atual ?></span>
-                    <span class="badge <?= (($excedentes_anuais[$ano_atual] ?? 0) > 0) ? 'bg-warning text-dark' : ((($excedentes_anuais[$ano_atual] ?? 0) < 0) ? 'bg-danger text-white' : 'bg-success') ?> ms-2" id="excedenteAnoSelecionado">
-                        <?= $excedentes_anuais[$ano_atual] ?? 0 ?> excedentes
-                    </span>
-                </button>
-                <div class="dropdown-menu w-100" aria-labelledby="anoDropdown" style="max-height: 300px; overflow-y: auto;">
-                    <?php foreach ($excedentes_anuais as $ano => $excedentes): ?>
-                        <a class="dropdown-item d-flex justify-content-between align-items-center <?= ($ano == $ano_atual) ? 'active' : '' ?>" 
-                           href="#" 
-                           data-ano="<?= $ano ?>" 
-                           data-excedentes="<?= $excedentes ?>">
-                            <span>
-                                <strong><?= $ano ?></strong>
-                                <?php if ($ano == date('Y')): ?>
-                                    <span class="badge bg-info ms-1">Atual</span>
-                                <?php endif; ?>
-                            </span>
-                            <span class="badge <?= $excedentes > 0 ? 'bg-warning text-dark' : ($excedentes < 0 ? 'bg-danger text-white' : 'bg-success') ?>">
-                                <?= $excedentes ?> excedente<?= $excedentes != 1 ? 's' : '' ?>
-                            </span>
-                        </a>
-                    <?php endforeach; ?>
-                </div>
-            </div>
-        </div>
-        <?php endif; ?>
-        
-        <!-- ========================================== -->
-        <!-- 5. ESTATÍSTICA DOS 4 TURNOS (2000-2040)   -->
-        <!-- ========================================== -->
-        <?php if (!empty($turno)): ?>
-        <div class="mt-3">
-            <div class="d-flex align-items-center gap-2 mb-2">
-                <i class="fas fa-chart-pie text-success"></i>
-                <h6 class="mb-0 fw-bold">Estatística dos Turnos (2000-2040)</h6>
-            </div>
-            
-            <div class="row g-2">
-                <?php 
-                $cores = [
-                    'a' => 'danger',
-                    'b' => 'primary', 
-                    'c' => 'success',
-                    'd' => 'warning'
-                ];
-                $nomes = [
-                    'a' => 'Turno A',
-                    'b' => 'Turno B', 
-                    'c' => 'Turno C',
-                    'd' => 'Turno D'
-                ];
-                $max_valor = max($estatistica_turnos);
-                $min_valor = min($estatistica_turnos);
-                ?>
-                
-                <?php foreach ($estatistica_turnos as $letra => $total): ?>
-                    <?php 
-                    $is_melhor = ($total == $min_valor);
-                    $is_pior = ($total == $max_valor && $max_valor != $min_valor);
-                    $is_selecionado = ($letra == $turno);
-                    ?>
-                    <div class="col-6 col-md-3">
-                        <div class="p-2 border rounded text-center <?= $is_selecionado ? 'border-primary border-2' : '' ?>" 
-                             style="background: <?= $is_selecionado ? '#f0f7ff' : 'white' ?>;">
-                            <div class="fw-bold <?= $is_melhor ? 'text-success' : ($is_pior ? 'text-danger' : '') ?>">
-                                <?= strtoupper($letra) ?>
-                                <?php if ($is_melhor): ?>
-                                    <i class="fas fa-crown text-success" title="Melhor turno"></i>
-                                <?php endif; ?>
-                                <?php if ($is_pior): ?>
-                                    <i class="fas fa-skull text-danger" title="Pior turno"></i>
-                                <?php endif; ?>
-                                <?php if ($is_selecionado): ?>
-                                    <i class="fas fa-check-circle text-primary" title="Selecionado"></i>
-                                <?php endif; ?>
-                            </div>
-                            <div class="small">
-                                <span class="badge bg-<?= $cores[$letra] ?? 'secondary' ?>">
-                                    <?= $total ?> excedentes
-                                </span>
-                            </div>
-                            <div class="mt-1 small text-muted">
-                                <?php 
-                                $percentual = ($max_valor > 0) ? round(($total / $max_valor) * 100) : 0;
-                                ?>
-                                <div class="progress" style="height: 4px;">
-                                    <div class="progress-bar bg-<?= $cores[$letra] ?? 'secondary' ?>" 
-                                         role="progressbar" 
-                                         style="width: <?= $percentual ?>%;" 
-                                         aria-valuenow="<?= $percentual ?>" 
-                                         aria-valuemin="0" 
-                                         aria-valuemax="100">
+                <div class="card-body bg-light p-3">
+                    <div class="row g-3 text-center">
+                        <!-- Card Excedentes Mês -->
+                        <div class="col-6">
+                            <div class="p-3 border rounded bg-white h-100 d-flex flex-column justify-content-between">
+                                <div>
+                                    <small class="text-muted d-block mb-1">
+                                        <i class="fas fa-calendar-alt me-1"></i> Excedentes neste mês
+                                    </small>
+                                    <div class="d-flex align-items-center justify-content-center gap-1 my-3">
+                                        <strong class="fs-2 <?= $excedentes_mes >= 0 ? 'text-success' : 'text-danger' ?>">
+                                            <?= $excedentes_mes ?>
+                                        </strong>
+                                        <?php if ($excedentes_mes > 0): ?>
+                                            <i class="fas fa-plus-circle text-success fs-5" title="Dias a mais"></i>
+                                        <?php elseif ($excedentes_mes < 0): ?>
+                                            <i class="fas fa-minus-circle text-danger fs-5" title="Dias a menos"></i>
+                                        <?php else: ?>
+                                            <i class="fas fa-check-circle text-primary fs-5" title="Sem excedentes"></i>
+                                        <?php endif; ?>
                                     </div>
+                                </div>
+                                <div class="mt-2">
+                                    <span class="badge bg-success me-1">Normal: <?= $dias_normais_mes ?></span>
+                                    <span class="badge bg-primary">Turnos: <?= $dias_turnos_mes ?></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card Acumulado Ano -->
+                        <div class="col-6">
+                            <div class="p-3 border rounded bg-white h-100 d-flex flex-column justify-content-between">
+                                <div>
+                                    <small class="text-muted d-block mb-1">
+                                        <i class="fas fa-calendar-day me-1"></i> Acumulado em <?= $ano_atual ?>
+                                    </small>
+                                    <div class="d-flex align-items-center justify-content-center gap-1 my-3">
+                                        <strong class="fs-2 <?= $excedentes_ano >= 0 ? 'text-success' : 'text-danger' ?>">
+                                            <?= $excedentes_ano ?>
+                                        </strong>
+                                        <i class="fas fa-arrow-up text-primary fs-5" title="Desde 1 de janeiro"></i>
+                                    </div>
+                                </div>
+                                <div class="mt-2 small text-muted">
+                                    Desde 1 de janeiro
                                 </div>
                             </div>
                         </div>
                     </div>
-                <?php endforeach; ?>
+                </div>
             </div>
-            
-            <!-- Legenda da estatística -->
-            <div class="mt-2 d-flex flex-wrap justify-content-center gap-3 small text-muted">
-                <span><i class="fas fa-crown text-success me-1"></i> Melhor turno (menos excedentes)</span>
-                <span><i class="fas fa-skull text-danger me-1"></i> Pior turno (mais excedentes)</span>
-                <span><i class="fas fa-check-circle text-primary me-1"></i> Turno selecionado</span>
+
+            <!-- ========================================== -->
+            <!-- 3. DROPDOWN: EXCEDENTES ANUAIS             -->
+            <!-- ========================================== -->
+            <div class="mb-5">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="fas fa-chart-line text-primary"></i>
+                        <h6 class="mb-0 fw-bold">Excedentes Anuais</h6>
+                    </div>
+                    <span class="badge bg-secondary">2000 - 2040</span>
+                </div>
+                
+                <div class="dropdown w-100">
+                    <button class="btn btn-outline-primary w-100 dropdown-toggle d-flex align-items-center justify-content-between" 
+                            type="button" 
+                            id="anoDropdown" 
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false">
+                        <span>
+                            <i class="fas fa-calendar-alt me-2"></i>
+                            <span id="anoSelecionado"><?= $ano_atual ?></span>
+                        </span>
+                        <span class="badge <?= (($excedentes_anuais[$ano_atual] ?? 0) > 0) ? 'bg-warning text-dark' : ((($excedentes_anuais[$ano_atual] ?? 0) < 0) ? 'bg-danger text-white' : 'bg-success') ?>" id="excedenteAnoSelecionado">
+                            <?= $excedentes_anuais[$ano_atual] ?? 0 ?> excedentes
+                        </span>
+                    </button>
+                    
+                    <ul class="dropdown-menu w-100 shadow" aria-labelledby="anoDropdown" style="max-height: 250px; overflow-y: auto;">
+                        <?php foreach ($excedentes_anuais as $ano => $excedentes): ?>
+                            <li>
+                                <a class="dropdown-item d-flex justify-content-between align-items-center py-2 <?= ($ano == $ano_atual) ? 'active' : '' ?>" 
+                                   href="#" 
+                                   data-ano="<?= $ano ?>" 
+                                   data-excedentes="<?= $excedentes ?>">
+                                    <span>
+                                        <strong><?= $ano ?></strong>
+                                        <?php if ($ano == date('Y')): ?>
+                                            <span class="badge bg-info ms-1">Atual</span>
+                                        <?php endif; ?>
+                                    </span>
+                                    <span class="badge <?= $excedentes > 0 ? 'bg-warning text-dark' : ($excedentes < 0 ? 'bg-danger text-white' : 'bg-success') ?>">
+                                        <?= $excedentes ?> excedente<?= $excedentes != 1 ? 's' : '' ?>
+                                    </span>
+                                </a>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                </div>
             </div>
-        </div>
         <?php endif; ?>
-        
-        <!-- ========================================== -->
-        <!-- NOTA FINAL                                -->
-        <!-- ========================================== -->
-        <div class="mt-3 p-2 bg-light rounded small text-muted text-center border">
-            <i class="fas fa-info-circle me-1 text-info"></i>
-            <strong>Cálculo dos excedentes:</strong> 
-            Dias trabalhados em turnos - Dias normais (2ª a 6ª feira, exceto feriados). 
-            <span class="text-danger">Feriados e domingos com turno de TARDE</span> 
-            não são contabilizados (são opcionais).
-            <br>
-            <span class="text-primary">Domingos com Manhã ou Noite são dias normais de trabalho.</span>
-            <br>
-            <span class="text-muted">Turno selecionado: <strong><?= strtoupper($turno) ?></strong></span>
-            <br>
-            <span class="text-muted small">
-                <i class="fas fa-chart-bar me-1"></i>
-                Melhor turno (2000-2040): <strong><?= strtoupper($melhor_turno) ?></strong> 
-                (<?= $estatistica_turnos[$melhor_turno] ?> excedentes)
-                <?php if ($pior_turno != $melhor_turno): ?>
-                    • Pior: <strong><?= strtoupper($pior_turno) ?></strong> 
-                    (<?= $estatistica_turnos[$pior_turno] ?> excedentes)
-                <?php endif; ?>
-            </span>
-        </div>
-        
+
     </div>
 </div>
+       
 
 <!-- ========================================== -->
-<!-- SCRIPT PARA O DROPDOWN (CORRIGIDO)        -->
+<!-- SCRIPT PARA O DROPDOWN       -->
 <!-- ========================================== -->
 <script>
 document.addEventListener('DOMContentLoaded', function() {
@@ -2264,7 +2181,7 @@ document.addEventListener('DOMContentLoaded', function() {
  <!-- ========================================== -->
 <!-- CURIOSIDADES SOBRE TRABALHO POR TURNOS      -->
 <!-- ========================================== -->
-<div class="card shadow-sm border-0 mx-auto mb-4" style="max-width: 700px;">
+<div class="card shadow-sm border-0 mx-auto mb-4 cal-info-card cal-curiosities" style="max-width: 700px;">
     <div class="card-header bg-secondary text-white text-center">
         <h5 class="mb-0">
             <i class="fas fa-lightbulb me-2"></i>Curiosidades sobre o Trabalho por Turnos na Europa
@@ -2808,3 +2725,107 @@ document.addEventListener('DOMContentLoaded', function() {
     animation-duration: 1s;
 }
 </style>
+
+<style>
+:root { --cal-ink:#18243a; --cal-muted:#64748b; --cal-border:#e1e7f0; }
+.calendar-modern { border:1px solid var(--cal-border); border-radius:20px; box-shadow:0 12px 32px rgba(20,35,60,.12); }
+.calendar-header, .calendar-header.bg-gradient-primary { background:linear-gradient(120deg,#1b3765,#3c5f9a) !important; padding:18px 14px !important; }
+.calendar-header h4 { font-size:clamp(1.08rem,3.6vw,1.5rem); line-height:1.35; letter-spacing:-.02em; }
+.calendar-header .btn { border:1px solid rgba(255,255,255,.35); background:rgba(255,255,255,.14) !important; color:#fff !important; box-shadow:none !important; border-radius:12px !important; min-height:40px; display:inline-flex; align-items:center; justify-content:center; }
+.calendar-header .btn:hover { background:rgba(255,255,255,.26) !important; transform:none; }
+.calendar-header .badge { border-radius:8px; padding:.3em .55em; vertical-align:middle; }
+.calendar-table { border-collapse:separate; border-spacing:2px; background:#fff; table-layout:fixed; }
+.calendar-table thead th { border:0 !important; background:#f1f5fa !important; color:#475569; font-weight:750; padding:10px 2px !important; }
+.calendar-table td.calendar-day { border:0 !important; border-radius:9px; height:58px; transition:filter .15s ease,box-shadow .15s ease; }
+.calendar-table td.calendar-day:hover { transform:none; filter:brightness(.94); box-shadow:inset 0 0 0 2px rgba(20,35,60,.2); }
+.calendar-table .day-number { font-size:.98rem; font-weight:800; }
+.calendar-table td.day-folga { background:#d7f2e1 !important; color:#146c3a !important; }
+.calendar-table td.day-manha { background:#fff0b7 !important; color:#7a4c00 !important; }
+.calendar-table td.day-tarde { background:#dceaff !important; color:#174d9a !important; }
+.calendar-table td.day-noite { background:#e5e7ee !important; color:#3c465a !important; }
+.calendar-table td.day-current { background:#fce4e7 !important; color:#9f1239 !important; box-shadow:inset 0 0 0 2px #e11d48; }
+.calendar-table td.calendar-empty { background:#f7f9fc !important; }
+.calendar-table td.day-feriado[title*="Nacional"] { background:#ffe2e1 !important; color:#8d2626 !important; }
+.calendar-table td.day-feriado[title*="Religioso"] { background:#e0edff !important; color:#234c91 !important; }
+.calendar-table td.day-feriado[title*="Municipal"] { background:#d9f2df !important; color:#166534 !important; }
+.calendar-table .feriado-icon { color:#d97706; }
+.turno-card { border-radius:15px; border:1px solid #e1e7f0; box-shadow:0 3px 12px rgba(20,35,60,.06); padding:10px 4px; min-height:90px; }
+.turno-card:hover { transform:translateY(-2px); border-color:#7896c2; box-shadow:0 6px 16px rgba(20,35,60,.12); }
+.turno-card.selected { border:2px solid #244b83; box-shadow:0 0 0 3px rgba(36,75,131,.14); color:var(--cal-ink); }
+.turno-card.selected.manha { background:#fff0b7; }
+.turno-card.selected.tarde { background:#dceaff; }
+.turno-card.selected.noite { background:#e5e7ee; }
+.turno-card.selected.folga { background:#d7f2e1; }
+.turno-card.selected .turno-icon { color:inherit; }
+.turno-card .turno-label { color:#203453; font-size:1.75rem; line-height:1.15; }
+.turno-card .status-badge { font-size:.62rem; border-radius:7px; padding:3px 6px; }
+.turno-card.selected .status-badge { background:rgba(255,255,255,.7) !important; color:#203453 !important; border-color:rgba(32,52,83,.14) !important; }
+.legend-item { border-radius:999px; font-size:.78rem; padding:7px 12px !important; margin:2px !important; }
+.search-container { gap:8px; }
+.date-field { border:1px solid var(--cal-border); border-radius:12px; background:#f8fafc; min-height:46px; padding:9px 12px; }
+.date-field:focus-within { border-color:#4775b7; box-shadow:0 0 0 3px rgba(71,117,183,.13); }
+.search-btn { border-radius:12px; background:#245aab; min-width:48px; }
+.search-btn:hover { background:#1b467f; }
+@media(max-width:576px) {
+ .calendar-modern { border-radius:16px; }
+ .calendar-header,.calendar-header.bg-gradient-primary { padding:12px 8px !important; }
+ .calendar-header .btn { padding:8px 10px !important; min-width:40px; }
+ .calendar-table { min-width:0; border-spacing:2px; }
+ .calendar-table td.calendar-day { height:47px; padding:2px !important; border-radius:6px; }
+ .calendar-table .day-number { font-size:.86rem; }
+ .turno-card { min-height:82px; padding:9px 2px; }
+ .turno-card .turno-label { font-size:1.45rem; }
+ .turno-card .status-badge { font-size:.52rem; letter-spacing:0; }
+ .legend-item { font-size:.72rem; padding:6px 9px !important; }
+}
+@media(prefers-reduced-motion:reduce) { .calendar-modern *, .turno-card { transition:none !important; } }
+</style>
+
+
+<style>
+/* LE-04: contraste reforçado e apresentação das secções informativas */
+.calendar-table td.day-folga { background:#27a65d !important; color:#fff !important; }
+.calendar-table td.day-manha { background:#f5bf36 !important; color:#302000 !important; }
+.calendar-table td.day-tarde { background:#277bd1 !important; color:#fff !important; }
+.calendar-table td.day-noite { background:#596578 !important; color:#fff !important; }
+.calendar-table td.day-current { background:#e64659 !important; color:#fff !important; box-shadow:inset 0 0 0 3px #ffd166 !important; }
+.calendar-table td.day-feriado[title*="Nacional"] { background:#d9615b !important; color:#fff !important; }
+.calendar-table td.day-feriado[title*="Religioso"] { background:#9a72c5 !important; color:#fff !important; }
+.calendar-table td.day-feriado[title*="Municipal"] { background:#178e80 !important; color:#fff !important; }
+.calendar-table td.day-feriado .feriado-icon { color:#fff !important; text-shadow:0 1px 3px rgba(0,0,0,.5); }
+.calendar-table td.day-feriado .feriado-nome { color:inherit !important; font-weight:700; }
+.calendar-table td.calendar-empty { background:#edf1f6 !important; }
+.calendar-table .day-number { text-shadow:0 1px 1px rgba(0,0,0,.08); }
+.turno-card.selected.manha { background:#f5bf36 !important; }
+.turno-card.selected.tarde { background:#277bd1 !important; color:#fff !important; }
+.turno-card.selected.noite { background:#596578 !important; color:#fff !important; }
+.turno-card.selected.folga { background:#27a65d !important; color:#fff !important; }
+.turno-card.selected.tarde .turno-label,.turno-card.selected.noite .turno-label,.turno-card.selected.folga .turno-label { color:#fff; }
+.turno-card.selected.tarde .turno-icon,.turno-card.selected.noite .turno-icon,.turno-card.selected.folga .turno-icon { color:#fff; }
+.turno-card.selected.manha .turno-icon { color:#503600; }
+/* Conteúdo abaixo do calendário */
+.cal-info-card { border:1px solid #dce5f0 !important; border-radius:18px !important; overflow:hidden; box-shadow:0 8px 24px rgba(20,40,70,.09) !important; }
+.cal-info-card > .card-header { background:linear-gradient(115deg,#1d3d6a,#35649c) !important; padding:17px 18px !important; border:0; }
+.cal-info-card > .card-header h5 { font-size:1.12rem; font-weight:800; line-height:1.5; letter-spacing:-.015em; }
+.cal-info-card > .card-body { padding:20px !important; background:#fff; color:#24334a; }
+.cal-info-card .card-body h6 { color:#1c365d; font-size:.98rem; line-height:1.4; }
+.cal-info-card .card-body p { font-size:.91rem; line-height:1.7; color:#4c5d72 !important; }
+.cal-info-card .card-body small,.cal-info-card .text-muted { color:#526277 !important; line-height:1.55; }
+.cal-info-card .card-body .border.rounded,.cal-info-card .card-body .border.rounded-3 { border:1px solid #dce5f0 !important; border-radius:13px !important; box-shadow:0 2px 8px rgba(20,40,70,.035); }
+.cal-info-card .card-body .bg-light { background:#f4f7fc !important; }
+.cal-info-card .card-body .badge { font-weight:750; letter-spacing:.01em; }
+.cal-info-card .card-header .badge { border-radius:9px; padding:6px 9px; }
+.cal-info-card .card-body .dropdown-toggle { border-radius:11px; padding:10px 12px; font-weight:650; }
+.cal-info-card .card-body .fs-2 { font-weight:850 !important; letter-spacing:-.035em; }
+.cal-curiosities .card-body .row > div > .p-3 { background:#f7f9fd !important; border-radius:13px !important; }
+.cal-curiosities .card-body .row > div > .p-3:hover { background:#edf3fb !important; }
+@media(max-width:576px) {
+ .cal-info-card { border-radius:14px !important; }
+ .cal-info-card > .card-header { padding:13px 12px !important; }
+ .cal-info-card > .card-header h5 { font-size:1rem; }
+ .cal-info-card > .card-body { padding:13px !important; }
+ .cal-info-card .card-body p { font-size:.87rem; line-height:1.6; }
+ .cal-info-card .card-body .p-3 { padding:12px !important; }
+}
+</style>
+
