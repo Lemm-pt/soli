@@ -754,6 +754,7 @@ function selecionarTurno(turnoSelecionado) {
     novaURL.searchParams.set('mes', mesAtual);
     novaURL.searchParams.set('turno', turnoSelecionado);
 
+    novaURL.searchParams.delete('cal3nav');
     novaURL.hash = 'calendario-foco';
 
     window.location.href = novaURL.toString();
@@ -771,7 +772,7 @@ function setCookie(name, value, days) {
 }
 
 document.addEventListener('DOMContentLoaded', function() {
-    const turnoCards = document.querySelectorAll('.turno-card');
+    const turnoCards = document.querySelectorAll('.turno-card[data-turno]');
     
     // Selecionar o card correto baseado no turno atual
     const urlParams = new URLSearchParams(window.location.search);
@@ -794,11 +795,12 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Atualizar links de navegação
     function updateNavigationLinks() {
-        const currentTurno = document.querySelector('.turno-card.selected')?.getAttribute('data-turno');
+        const currentTurno = document.querySelector('.turno-card[data-turno].selected')?.getAttribute('data-turno');
         if (currentTurno) {
             const navLinks = document.querySelectorAll('a[href*="?a=calendario&mes="]');
             
             navLinks.forEach(link => {
+            if (link.closest('#cal3-panel')) return;
                 let href = link.href.split('#')[0];
                 // Remover turno existente
                 href = href.replace(/&turno=[^&]*/, '');
@@ -816,7 +818,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    const turnoCards = document.querySelectorAll('.turno-card');
+    const turnoCards = document.querySelectorAll('.turno-card[data-turno]');
     
     turnoCards.forEach(card => {
         card.addEventListener('click', function() {
@@ -848,8 +850,8 @@ window.addEventListener('load', function() {
             const tempDiv = document.createElement('div');
             tempDiv.innerHTML = html;
             
-            const novosTurnos = tempDiv.querySelectorAll('.turno-card');
-            const turnosAtuais = document.querySelectorAll('.turno-card');
+            const novosTurnos = tempDiv.querySelectorAll('.turno-card[data-turno]');
+            const turnosAtuais = document.querySelectorAll('.turno-card[data-turno]');
             
             novosTurnos.forEach((novoTurno, index) => {
                 if (index < turnosAtuais.length) {
@@ -933,7 +935,7 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Selecionar o card correto baseado no turno atual
     if (currentTurno) {
-        const turnoCards = document.querySelectorAll('.turno-card');
+        const turnoCards = document.querySelectorAll('.turno-card[data-turno]');
         turnoCards.forEach(card => {
             if (card.getAttribute('data-turno') === currentTurno) {
                 card.classList.add('selected');
@@ -959,6 +961,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const navLinks = document.querySelectorAll('a[href*="?a=calendario&mes="]');
         
         navLinks.forEach(link => {
+            if (link.closest('#cal3-panel')) return;
             let href = link.getAttribute('href');
             if (href && currentTurno) {
                 // Remover parâmetro turno existente se houver
@@ -975,7 +978,7 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Função para obter o turno atualmente selecionado
     function getCurrentSelectedTurno() {
-        const selectedCard = document.querySelector('.turno-card.selected');
+        const selectedCard = document.querySelector('.turno-card[data-turno].selected');
         if (selectedCard) {
             return selectedCard.getAttribute('data-turno');
         }
@@ -990,7 +993,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     
     // Atualizar links quando um turno é selecionado
-    const turnoCards = document.querySelectorAll('.turno-card');
+    const turnoCards = document.querySelectorAll('.turno-card[data-turno]');
     turnoCards.forEach(card => {
         card.addEventListener('click', function() {
             const selectedTurno = this.getAttribute('data-turno');
@@ -1880,6 +1883,20 @@ $pior_turno = array_keys($estatistica_turnos, max($estatistica_turnos))[0];
 <details id="cal3-panel" <?= (isset($_GET['cal3nav']) && $_GET['cal3nav']==='1' && isset($_GET['mes3'])) ? 'open' : '' ?> class="border rounded bg-white text-dark mx-auto my-2 p-2" style="max-width:650px">
 <summary style="cursor:pointer;font-weight:bold">📅 Calendário de 3 turnos</summary>
 <?php require __DIR__ . '/calendario_3turnos.php'; ?>
+<script>
+(function () {
+    function restoreCal3Focus() {
+        if (window.location.hash !== '#cal3-panel') return;
+        var panel = document.getElementById('cal3-panel');
+        if (!panel) return;
+        panel.open = true;
+        requestAnimationFrame(function () {
+            panel.scrollIntoView({block: 'start', behavior: 'auto'});
+        });
+    }
+    window.addEventListener('load', restoreCal3Focus);
+})();
+</script>
 </details>
 <details class="border rounded bg-white text-dark mx-auto my-2 p-2" style="max-width:650px" id="game-panel">
 <summary style="cursor:pointer;font-weight:bold">🎮 Apanha as Bobinas 2.0</summary>

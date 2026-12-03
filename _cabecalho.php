@@ -62,6 +62,15 @@ crossorigin="anonymous">
 
 <script src="inc/main.js"></script>
 
+<!-- ===== GOOGLE ANALYTICS GA4 ===== -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-R2MM0TP377"></script>
+<script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new window.Date());
+    gtag('config', 'G-R2MM0TP377');
+</script>
+
 
 </head>
 <body>
